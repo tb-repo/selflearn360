@@ -17,7 +17,6 @@ CLIENT_CONFIGS = {
     "kiro": ".kiro/settings/mcp.json",
     "codex": ".codex/config.toml",
 }
-JSON_CLIENTS = {"claude", "cursor", "gemini", "copilot", "kiro"}
 
 
 def _server_entry(python_executable: str, workspace: Path, client: str) -> dict:
@@ -70,7 +69,10 @@ def _write_codex_config(path: Path, entry: dict, force: bool) -> bool:
     except tomllib.TOMLDecodeError as exc:
         raise ValueError(f"Cannot safely update invalid TOML config: {path}") from exc
 
-    existing = current.get("mcp_servers", {}).get(SERVER_NAME)
+    servers = current.get("mcp_servers", {})
+    if not isinstance(servers, dict):
+        raise ValueError(f"Expected 'mcp_servers' to be a TOML table in {path}")
+    existing = servers.get(SERVER_NAME)
     expected = {
         "command": entry["command"],
         "args": entry["args"],
@@ -82,10 +84,12 @@ def _write_codex_config(path: Path, entry: dict, force: bool) -> bool:
         if not force:
             raise ValueError(
                 f"{path} already defines '{SERVER_NAME}' differently. "
-                "Review it or rerun with --force to replace that server entry."
+                "Review it or rerun with --force to replace only that server entry."
             )
+        # Remove the server table and any nested tables, stopping at the next
+        # unrelated table. Other MCP server entries remain untouched.
         pattern = re.compile(
-            r"(?ms)^\[mcp_servers\.selflearn360\]\s*.*?(?=^\[|\Z)"
+            r"(?ms)^\[mcp_servers\.selflearn360\](?:\s*.*?)(?=^\[(?!mcp_servers\.selflearn360(?:\.|\]))|\Z)"
         )
         updated, count = pattern.subn("", existing_text)
         if count == 0:
@@ -140,7 +144,9 @@ def install_mcp_configs(
 
     root = target.expanduser().resolve()
     data_root = (workspace or (root / ".selflearn360" / "subjects")).expanduser().resolve()
-    executable = str(Path(python_executable or sys.executable).expanduser().resolve())
+    raw_executable = python_executable or sys.executable
+    expanded_executable = Path(raw_executable).expanduser()
+    executable = str(expanded_executable.resolve()) if expanded_executable.is_absolute() else raw_executable
     written: list[Path] = []
 
     # Claude Code and Copilot intentionally share the portable workspace-root
