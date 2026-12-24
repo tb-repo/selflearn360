@@ -30,7 +30,7 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
                 "topic": "Protocol Integration Test",
                 "learning_goal": "Verify real MCP tool invocation",
             })
-            assert result.isError is False
+            assert result.is_error is False
             assert result.structured_content["status"] == "created"
             dashboard = await client.call_tool("get_learning_dashboard", {
                 "subject_id": "protocol-integration-test",
