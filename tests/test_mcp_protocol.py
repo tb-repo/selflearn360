@@ -39,25 +39,39 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
                 "list_context_imports",
                 "apply_context_import",
             }.issubset(names)
+
             result = await client.call_tool("start_learning_journey", {
                 "topic": "Protocol Integration Test",
                 "learning_goal": "Verify real MCP tool invocation",
             })
             assert not result.is_error
             assert result.structured_content["status"] == "created"
+
             dashboard = await client.call_tool("get_learning_dashboard", {
                 "subject_id": "protocol-integration-test",
             })
             assert dashboard.structured_content["status"] == "found"
-            manifest = await client.call_tool("get_integration_capabilities", {})\n            assert manifest.structured_content["transport"] == "mcp"
-            exported = await client.call_tool("export_learner_context", {"subject_id": "protocol-integration-test"})\n            assert exported.structured_content["status"] == "exported"
+
+            manifest = await client.call_tool("get_integration_capabilities", {})
+            assert manifest.structured_content["transport"] == "mcp"
+
+            exported = await client.call_tool("export_learner_context", {
+                "subject_id": "protocol-integration-test",
+            })
+            assert exported.structured_content["status"] == "exported"
             assert exported.structured_content["package"]["schema_version"] == "1.0"
+
             package = exported.structured_content["package"]
-            package["proposed_updates"] = [{"type": "session_record", "summary": "MCP portable exchange test"}]
+            package["proposed_updates"] = [{
+                "type": "session_record",
+                "summary": "MCP portable exchange test",
+            }]
             imported = await client.call_tool("import_learner_context", {
-                "subject_id": "protocol-integration-test", "package": package,
+                "subject_id": "protocol-integration-test",
+                "package": package,
             })
             assert imported.structured_content["status"] == "queued_for_review"
+
             applied = await client.call_tool("apply_context_import", {
                 "subject_id": "protocol-integration-test",
                 "import_id": imported.structured_content["import_id"],
