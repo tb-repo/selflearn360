@@ -5,24 +5,24 @@
 
 SelfLearn360 is an AI-agnostic learning orchestration platform built around the **AIPLF (AI Personal Learning Framework)**. It separates the learner's workflow and durable progress from the AI model, so learners can use compatible chat assistants and IDE agents without depending on a single provider's memory.
 
-> **Current release: 0.4.0 — MCP orchestration foundation.** The project now exposes the core learning lifecycle and learner records through a local Model Context Protocol (MCP) server. It remains an early, single-user prototype rather than a hosted production service.
+> **Current release: 0.5.0 — native MCP client configuration.** SelfLearn360 exposes its learning lifecycle through a local MCP server and can now merge the server configuration into supported developer clients. It remains an early, single-user prototype rather than a hosted production service.
 
-## What is available in v0.4.0
+## What is available in v0.5.0
 
 - **MCP server** exposing learning journey, curriculum, session, competency and revision tools to compatible AI hosts.
 - **Deterministic workflow control** for creating/resuming journeys, saving curriculum drafts, requiring explicit approval, recording learner evidence and scheduling revision.
 - **Portable learner state** in Markdown and JSON files under the configured workspace.
 - **Provider-neutral architecture:** the MCP service does not call a model; the connected AI host supplies the model and teaches in the conversation.
+- **Native MCP configuration installer** for Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex.
 - **Baseline safety checks** before creating or persisting learning records.
 - Python CLI and LiteLLM provider adapter for the original standalone workflow.
-- Universal IDE steering installer for Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor and AWS Kiro.
-- Chat setup assets for ChatGPT Projects, Claude Projects and Gemini Gems.
+- Universal IDE steering installer and chat setup assets.
 
 ## Architecture
 
 The learner interacts with an AI host. The host calls SelfLearn360 MCP tools to manage state and workflow. SelfLearn360—not the model—controls curriculum approval, evidence recording, revision scheduling and persistence.
 
-See [MCP orchestration](docs/MCP_ORCHESTRATION.md) and [architecture](docs/ARCHITECTURE.md).
+See [MCP orchestration](docs/MCP_ORCHESTRATION.md), [client configuration](docs/MCP_CLIENT_CONFIGURATION.md) and [architecture](docs/ARCHITECTURE.md).
 
 ## Quick start
 
@@ -37,31 +37,45 @@ See [MCP orchestration](docs/MCP_ORCHESTRATION.md) and [architecture](docs/ARCHI
 ```bash
 python -m venv .venv
 # Windows PowerShell
-.venv\Scripts\Activate.ps1
+.venv\\Scripts\\Activate.ps1
 # macOS / Linux
 source .venv/bin/activate
 pip install -e ".[test]"
 ```
 
-### Start the MCP server
+### Configure a local MCP client
+
+From the project root, merge SelfLearn360 into all supported project-level MCP configurations:
+
+```bash
+selflearn360 install-mcp --target . --client all
+```
+
+Or select clients explicitly:
+
+```bash
+selflearn360 install-mcp --target . --client cursor --client gemini
+```
+
+The installer uses the current Python executable and stores learner records under `.selflearn360/subjects` by default. That directory is added to `.gitignore`. Existing unrelated configuration is preserved. Conflicting SelfLearn360 entries require explicit `--force`.
+
+Restart/reload the client and verify the server and tools are available. See [MCP client configuration](docs/MCP_CLIENT_CONFIGURATION.md).
+
+### Start the MCP server manually
 
 ```bash
 selflearn360-mcp
 ```
 
-The default transport is stdio, intended for a local MCP host to launch as a subprocess. Configure the host with the absolute path to the installed `selflearn360-mcp` executable and set `AIPLF_WORKSPACE` to the folder where learner records should be stored.
-
-For a local Streamable HTTP development endpoint:
+The default transport is stdio, intended for a local MCP host to launch as a subprocess. For a local Streamable HTTP development endpoint:
 
 ```bash
 SELFLEARN360_MCP_TRANSPORT=streamable-http selflearn360-mcp
 ```
 
-The server binds to `127.0.0.1:8000` by default. Remote binding is intentionally disabled until an authenticated deployment is implemented. See [MCP setup and host workflow](docs/MCP_ORCHESTRATION.md).
+The server binds to `127.0.0.1:8000` by default. Remote binding is intentionally disabled until an authenticated deployment is implemented.
 
 ### Existing CLI workflow
-
-The original CLI remains available:
 
 ```bash
 aiplf start "AWS Solution Architecture"
@@ -104,16 +118,17 @@ Resources:
 pytest -q
 ```
 
-The repository includes deterministic orchestration tests for idempotent journey creation, curriculum approval, evidence handling, mastery validation, revision scheduling and safety rejection. The MCP protocol layer should also be exercised with the official MCP Inspector and each target host before relying on it.
+The repository includes deterministic orchestration and MCP configuration tests. The MCP client connection and actual tool invocation should be verified in each target client; configuration-file creation alone is not proof of compatibility.
 
 ## Known limitations
 
 - Single-user local workspace; no multi-tenant identity or concurrent-write locking.
-- No hosted endpoint, OAuth/authentication, TLS termination, tenant isolation, audit service or backup/restore workflow.
+- No hosted endpoint, OAuth/authentication, TLS deployment, tenant isolation, audit service or backup/restore workflow.
 - No automated web research, source retrieval or claim-level citation verification.
 - Baseline pattern-based safety checks are not a comprehensive classifier or high-assurance security boundary.
 - No independent post-generation moderation or provider-parity evaluation.
-- ChatGPT/Claude/Gemini MCP availability and setup depend on the specific product, plan and client version.
+- ChatGPT web does not load local stdio configuration; its MCP connection requires a hosted/plugin workflow. ChatGPT desktop/Codex and developer clients have different setup paths.
+- Product capabilities and configuration behavior depend on the specific client, plan and version.
 
 Do not expose the HTTP server publicly or use this prototype as the sole control for high-risk learning. See [quality and safety](docs/QUALITY_AND_SAFETY.md).
 

@@ -1,8 +1,8 @@
-# SelfLearn360 MCP orchestration — v0.4.0
+# SelfLearn360 MCP orchestration — v0.5.0
 
 ## Purpose
 
-The Model Context Protocol (MCP) server is the first shared orchestration interface for SelfLearn360. An AI host (ChatGPT, Claude, Gemini or an IDE agent that supports MCP) supplies the model and conversational teaching experience. SelfLearn360 owns the workflow tools and the learner's portable state.
+The Model Context Protocol (MCP) server is the shared orchestration interface for SelfLearn360. An AI host supplies the model and conversational teaching experience. SelfLearn360 owns the workflow tools and the learner's portable state.
 
 This is deliberately a **bounded coordinator**, not a swarm of autonomous agents. Deterministic application code controls persistence, curriculum approval, evidence recording, revision scheduling and safety checks. Add specialised agents only if measured evaluations show a worthwhile benefit.
 
@@ -44,6 +44,27 @@ Resources:
 - `selflearn360://framework/workflow`
 - `selflearn360://journeys/{subject_id}`
 
+## Native MCP client configuration (v0.5.0)
+
+Install project-scoped client configuration with:
+
+```bash
+selflearn360 install-mcp --target . --client all
+```
+
+Supported clients: Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex. See [MCP client configuration](MCP_CLIENT_CONFIGURATION.md) for exact file paths, formats, merge behavior and verification steps.
+
+The installer:
+- Uses the current Python executable to launch `python -m aiplf.mcp_server`.
+- Sets `AIPLF_WORKSPACE` to `<target>/.selflearn360/subjects` by default.
+- Adds `.selflearn360/` to `.gitignore`.
+- Preserves unrelated JSON/TOML settings and server entries.
+- Requires explicit `--force` before replacing a conflicting SelfLearn360 entry.
+
+Claude Code and native Copilot share the workspace-root `.mcp.json` format. The Codex project configuration is `.codex/config.toml`; Codex also supports user-level configuration.
+
+ChatGPT web does not read local stdio config files. It requires a hosted/plugin MCP workflow, which is not part of this local release. ChatGPT desktop and Codex share Codex MCP configuration. Product surfaces and client versions must be verified independently.
+
 ## Local setup
 
 Requirements: Python 3.11+.
@@ -57,33 +78,13 @@ source .venv/bin/activate
 pip install -e ".[test]"
 ```
 
-The MCP SDK is installed with the project. Configure `AIPLF_WORKSPACE` if the default `./subjects` location is not suitable.
-
-### Run as a local MCP server (stdio)
+Run the MCP server manually (stdio):
 
 ```bash
 selflearn360-mcp
 ```
 
-Configure the client to launch the command in the project virtual environment. Example generic MCP configuration:
-
-```json
-{
-  "mcpServers": {
-    "selflearn360": {
-      "command": "/absolute/path/to/project/.venv/bin/selflearn360-mcp",
-      "args": [],
-      "env": {
-        "AIPLF_WORKSPACE": "/absolute/path/to/learner-data"
-      }
-    }
-  }
-}
-```
-
-On Windows, use the virtual environment's `Scripts\\selflearn360-mcp.exe` executable and valid JSON escaping for paths.
-
-### Run Streamable HTTP locally
+For local Streamable HTTP development:
 
 ```bash
 SELFLEARN360_MCP_TRANSPORT=streamable-http selflearn360-mcp
@@ -115,7 +116,8 @@ The default bind address is loopback (`127.0.0.1:8000`) and the endpoint is `/mc
 
 ## Limitations and next milestones
 
-This release provides MCP-based workflow orchestration and local persistence; it does not yet provide:
+This release provides MCP-based workflow orchestration and project-scoped local client configuration; it does not yet provide:
+- Verified end-to-end client connections across every listed host and version.
 - Automated web research, source retrieval or claim-level citation verification.
 - Independent model moderation or comprehensive post-generation safety evaluation.
 - Authentication, multi-tenant learner profiles, hosted deployment or web UI.

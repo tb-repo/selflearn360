@@ -1,4 +1,5 @@
 from pathlib import Path
+import sys
 import typer
 from rich.console import Console
 from rich.panel import Panel
@@ -9,6 +10,7 @@ from .prompts import CORE_POLICY, DISCOVERY_TASK
 from .safety import assess
 from .workspace import append_session, create_subject, recent_context, slugify
 from .steering import install_steering
+from .mcp_config import install_mcp_configs
 
 app = typer.Typer(no_args_is_help=True, help="AI-agnostic Personal Learning Framework")
 console = Console()
@@ -173,6 +175,32 @@ def install_steering_command(
         raise typer.Exit(code=2)
     console.print(Panel(f"Installed {len(written)} AIPLF steering file(s) under {target.resolve()}\n\n" + "\n".join(str(p) for p in written), title="AIPLF steering installed"))
     console.print("[dim]ChatGPT/Claude/Gemini chat setup instructions are in integrations/chat/. See docs/PLATFORM_INTEGRATIONS.md.[/dim]")
+
+
+@app.command("install-mcp")
+def install_mcp_command(
+    target: Path = typer.Option(Path("."), "--target", "-t", help="Project/repository directory where MCP client configs should be installed"),
+    client: list[str] = typer.Option(["all"], "--client", "-c", help="One or more: all, claude, cursor, gemini, copilot, kiro, codex"),
+    python_executable: str = typer.Option(sys.executable, "--python", help="Python executable in the environment where SelfLearn360 is installed"),
+    workspace: Path | None = typer.Option(None, "--workspace", help="Learner data directory (default: <target>/.selflearn360/subjects)"),
+    force: bool = typer.Option(False, "--force", help="Replace only an existing SelfLearn360 server entry; preserve other servers"),
+):
+    """Merge SelfLearn360's local stdio MCP server into native client configuration files."""
+    try:
+        written = install_mcp_configs(
+            target, client, python_executable=python_executable,
+            workspace=workspace, force=force,
+        )
+    except (ValueError, OSError) as exc:
+        console.print(f"[red]MCP configuration was not completed:[/red] {exc}")
+        raise typer.Exit(code=2)
+    console.print(Panel(
+        f"Updated {len(written)} file(s) under {target.resolve()}\n\n"
+        + ("\n".join(str(p) for p in written) if written else "All selected client entries were already current."),
+        title="SelfLearn360 MCP configuration",
+    ))
+    console.print("[yellow]Restart or reload the selected AI clients, then verify that SelfLearn360 tools are listed. "
+                  "The installer does not install Python or the SelfLearn360 package in another environment.[/yellow]")
 
 
 if __name__ == "__main__":
