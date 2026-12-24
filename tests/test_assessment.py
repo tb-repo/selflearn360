@@ -49,6 +49,13 @@ def test_assessment_requires_approved_curriculum_and_item_evidence(tmp_path: Pat
     assert assessor.record_assessment(subject, "Indexes", item)["status"] == "invalid"
 
 
+def test_assessment_rejects_non_finite_scores(tmp_path: Path):
+    subject = _approved(tmp_path)
+    item = [{"question": "Test", "learner_response": "Answer", "evidence": "Observed", "score": float("nan")}]
+    result = AssessmentService(tmp_path).record_assessment(subject, "Test", item)
+    assert result["status"] == "invalid"
+
+
 def test_dashboard_summarises_progress_and_due_revision(tmp_path: Path):
     subject = _approved(tmp_path)
     learning = LearningService(tmp_path)
@@ -57,4 +64,4 @@ def test_dashboard_summarises_progress_and_due_revision(tmp_path: Path):
     assert dashboard["curriculum_approved"] is True
     assert dashboard["revision_items_total"] == 1
     assert dashboard["sessions_recorded"] == 0
-    assert dashboard["independently_verified"] if "independently_verified" in dashboard else True
+    assert dashboard["independently_verified"] is False
