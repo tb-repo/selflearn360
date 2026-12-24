@@ -19,19 +19,94 @@ def create_subject(root: Path, topic: str) -> Path:
     (path / "sessions").mkdir()
     today = date.today().isoformat()
     (path / "CURRICULUM.md").write_text(
-        f"""# CURRICULUM — {topic}\n\n**Framework version:** AIPLF 0.4.0  \n**Curriculum version:** 0.1.0  \n**Status:** Discovery in progress — Not approved  \n**Created:** {today}\n\n## Learning goal\n\nTo be defined with the learner during discovery.\n\n## Learner profile and starting point\n\nPending discovery and, where useful, a diagnostic activity.\n\n## Scope and boundaries\n\nPending discovery and safety assessment.\n\n## Curriculum map\n\nNot generated until learner discovery is sufficiently complete.\n\n## Approval\n\n- **Status:** Pending learner approval\n- **Approved on:** Not yet approved\n""",
+        f"""# CURRICULUM — {topic}
+
+**Framework version:** AIPLF 0.5.0  
+**Curriculum version:** 0.1.0  
+**Status:** Discovery in progress — Not approved  
+**Created:** {today}
+
+## Learning goal
+
+To be defined with the learner during discovery.
+
+## Learner profile and starting point
+
+Pending discovery and, where useful, a diagnostic activity.
+
+## Scope and boundaries
+
+Pending discovery and safety assessment.
+
+## Curriculum map
+
+Not generated until learner discovery is sufficiently complete.
+
+## Approval
+
+- **Status:** Pending learner approval
+- **Approved on:** Not yet approved
+""",
         encoding="utf-8",
     )
     (path / "PROGRESS.md").write_text(
-        f"""# PROGRESS — {topic}\n\n**Framework version:** AIPLF 0.4.0  \n**Curriculum version:** 0.1.0  \n**Record version:** 0.1.0  \n**Last updated:** {today}  \n**Programme status:** Discovery\n\n## Current position\n\n- **Stage:** Learner discovery\n- **Next action:** Answer the agent's discovery questions.\n- **Curriculum approval:** Pending\n\n## Learner profile\n\nPending discovery.\n\n## Competency ledger\n\nNo competencies assessed yet.\n\n## Session history\n\nNo learning sessions recorded yet.\n\n## Record integrity\n\nOnly observed learner performance may be recorded as evidence. Curriculum generation or lesson delivery does not establish competence.\n""",
+        f"""# PROGRESS — {topic}
+
+**Framework version:** AIPLF 0.5.0  
+**Curriculum version:** 0.1.0  
+**Record version:** 0.1.0  
+**Last updated:** {today}  
+**Programme status:** Discovery
+
+## Current position
+
+- **Stage:** Learner discovery
+- **Next action:** Answer the agent's discovery questions.
+- **Curriculum approval:** Pending
+
+## Learner profile
+
+Pending discovery.
+
+## Competency ledger
+
+No competencies assessed yet.
+
+## Session history
+
+No learning sessions recorded yet.
+
+## Record integrity
+
+Only observed learner performance may be recorded as evidence. Curriculum generation or lesson delivery does not establish competence.
+""",
         encoding="utf-8",
     )
     (path / "SOURCE_REGISTER.md").write_text(
-        f"""# Source register — {topic}\n\nUse this register for substantial learning claims. Prefer primary and authoritative sources.\n\n| ID | Source / publisher | URL | Source type | Date checked | Claims supported | Confidence / caveats |\n|---|---|---|---|---|---|---|\n\nNo sources have been verified yet.\n""",
+        f"""# Source register — {topic}
+
+Use this register for substantial learning claims. Prefer primary and authoritative sources.
+
+| ID | Source / publisher | URL | Source type | Date checked | Claims supported | Confidence / caveats |
+|---|---|---|---|---|---|---|
+
+No sources have been verified yet.
+""",
         encoding="utf-8",
     )
     (path / "README.md").write_text(
-        f"""# {topic}\n\nThis subject workspace is managed by SelfLearn360 0.3.0 (AIPLF).\n\n- `CURRICULUM.md` — proposed learning contract.\n- `PROGRESS.md` — learner evidence and continuity record.\n- `SOURCE_REGISTER.md` — source provenance and verification.\n- `sessions/` — append-only session transcripts.\n- `learning-materials/` — reusable learning resources.\n\nThe curriculum remains unapproved until the learner explicitly approves it.\n""",
+        f"""# {topic}
+
+This subject workspace is managed by SelfLearn360 0.5.0 (AIPLF).
+
+- `CURRICULUM.md` — proposed learning contract.
+- `PROGRESS.md` — learner evidence and continuity record.
+- `SOURCE_REGISTER.md` — source provenance and verification.
+- `sessions/` — append-only session transcripts.
+- `learning-materials/` — reusable learning resources.
+
+The curriculum remains unapproved until the learner explicitly approves it.
+""",
         encoding="utf-8",
     )
     return path
