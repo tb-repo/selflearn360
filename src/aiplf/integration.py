@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any
 import json
+import os
 
 from .assessment import AssessmentService
 from .orchestration import LearningService
@@ -24,15 +25,15 @@ def capability_manifest() -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "adapter_id": "selflearn360.mcp.local",
-        "adapter_version": "0.7.0",
+        "adapter_version": "0.7.0-dev",
         "host_name": None,
         "transport": "mcp",
         "authentication_mode": "local_process",
         "state_sync_mode": "live",
-        "capabilities": {name: True for name in OPERATIONS},
+        "capabilities": {name: (bool(os.getenv("BRAVE_SEARCH_API_KEY", "").strip()) if name == "research_retrieve" else True) for name in OPERATIONS},
         "limitations": [
             "Local single-user workspace; no tenant isolation or hosted identity.",
-            "Research retrieval requires an optional customer-supplied provider credential.",
+            "Research retrieval is unavailable until the customer configures BRAVE_SEARCH_API_KEY." if not os.getenv("BRAVE_SEARCH_API_KEY", "").strip() else "Research retrieval is configured with a customer-supplied provider credential.",
             "Imported host updates are queued for review and do not silently overwrite canonical records.",
         ],
         "notes": "The host supplies the AI model. SelfLearn360 owns workflow state and persistence.",
