@@ -29,6 +29,6 @@ jobs:
       - name: Run unit and in-process MCP protocol tests
         run: pytest -q
       - name: Inspect stdio MCP server and list tools
-        run: npx --yes @modelcontextprotocol/inspector --cli python -m aiplf.mcp_server --method tools/list --format json
+        run: npx --yes @modelcontextprotocol/inspector --cli python -m aiplf.mcp_server --method tools/list --strict --format json
       - name: Invoke a read-only MCP tool through Inspector
         run: npx --yes @modelcontextprotocol/inspector --cli python -m aiplf.mcp_server --method tools/call --tool-name list_learning_journeys --format json
