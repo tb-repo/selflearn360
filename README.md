@@ -5,9 +5,9 @@
 
 SelfLearn360 is an AI-agnostic learning orchestration platform built around the **AIPLF (AI Personal Learning Framework)**. It separates the learner's workflow and durable progress from the AI model, so learners can use compatible chat assistants and IDE agents without depending on a single provider's memory.
 
-> **Current release: 0.6.0 — research, evidence and adaptive assessment.** SelfLearn360 exposes its learning lifecycle through a local MCP server, configures supported developer clients, retrieves source-grounded research, preserves claim-to-source evidence, scores adaptive assessments and surfaces progress actions. It remains an early, single-user prototype rather than a hosted production service.
+> **Current development: v0.7.0 — universal AI integration.** SelfLearn360 exposes its learning lifecycle through a local MCP server, configures supported developer clients, retrieves source-grounded research, preserves claim-to-source evidence, scores adaptive assessments and surfaces progress actions. It remains an early, single-user prototype rather than a hosted production service.
 
-## What is available in v0.6.0
+## What is available
 
 - MCP orchestration for learning journeys, curriculum approval, sessions, competency, revision and learner state.
 - In-process MCP protocol tests using the official Python SDK and MCP Inspector CLI checks in CI.
@@ -17,6 +17,9 @@ SelfLearn360 is an AI-agnostic learning orchestration platform built around the 
 - Learning dashboard for saved progress, research provenance and due revision.
 - Native MCP configuration installer for Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex.
 - Portable Markdown/JSON learner records; the host AI supplies the teaching model.
+- Universal integration architecture with explicit capability manifests and synchronisation modes.
+- Versioned portable learner-context export/import for chat-only assistants and other hosts.
+- Review-gated imports with duplicate detection; external host output never silently overwrites canonical learner state.
 
 ## Quick start
 
@@ -62,12 +65,15 @@ Core learning:
 Research and progress:
 - `research_learning_topic`, `list_research_sources`, `get_research_source`
 - `record_claim_evidence`, `record_adaptive_assessment`, `get_learning_dashboard`
+- `get_integration_capabilities`, `export_learner_context`, `import_learner_context`, `list_context_imports`
 
 Resources:
 - `selflearn360://framework/policy`
 - `selflearn360://framework/workflow`
 - `selflearn360://journeys/{subject_id}`
 - `selflearn360://research/{subject_id}`
+
+For non-MCP chat assistants, call `export_learner_context` and provide the resulting package together with [portable assistant instructions](integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md). After the learning session, return a package through `import_learner_context`; review the queued updates before applying them. This is round-trip synchronisation, not a live connection.
 
 ## Evidence boundaries
 
@@ -79,7 +85,7 @@ Resources:
 
 ## Known limitations
 
-Single-user local workspace; no multi-tenant identity, concurrent-write locking, hosted OAuth/TLS endpoint, audit service, backup/restore, research-provider failover, independent moderation, provider-parity benchmark, browser dashboard or background notification worker. ChatGPT web requires a hosted/plugin MCP workflow; the local installer configures local developer clients only.
+Single-user local workspace; runtime adapters beyond MCP and portable file exchange, no multi-tenant identity, concurrent-write locking, hosted OAuth/TLS endpoint, audit service, backup/restore, research-provider failover, independent moderation, provider-parity benchmark, browser dashboard or background notification worker. ChatGPT web requires a hosted/plugin MCP workflow; the local installer configures local developer clients only.
 
 Do not expose the HTTP server publicly or use this prototype as the sole control for high-risk learning. See [quality and safety](docs/QUALITY_AND_SAFETY.md).
 
