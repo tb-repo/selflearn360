@@ -14,7 +14,8 @@ dependencies = [
   "typer>=0.12,<1.0",
   "rich>=13.7,<15.0",
   "litellm>=1.50,<2.0",
-  "python-dotenv>=1.0,<2.0",\n  "mcp>=2.3,<3"
+  "python-dotenv>=1.0,<2.0",
+  "mcp>=2.3,<3"
 ]
 
 [project.optional-dependencies]
@@ -22,7 +23,8 @@ test = ["pytest>=8.0,<9.0"]
 
 [project.scripts]
 selflearn360 = "aiplf.cli:app"
-aiplf = "aiplf.cli:app"\nselflearn360-mcp = "aiplf.mcp_server:main"
+aiplf = "aiplf.cli:app"
+selflearn360-mcp = "aiplf.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
