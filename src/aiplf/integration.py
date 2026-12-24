@@ -126,7 +126,7 @@ class ContextExchangeService:
             return {"status": "state_error", "message": "CONTEXT_IMPORTS.json must contain a JSON array."}
         existing = next((item for item in ledger if item.get("package_sha256") == package_hash), None)
         if existing:
-            return {"status": "duplicate", "import_id": existing["import_id"], "pending_review": True}
+            return {"status": "duplicate", "import_id": existing["import_id"], "review_status": existing.get("review_status"), "pending_review": existing.get("review_status") == "pending_learner_review"}
         import_id = "ctx_" + package_hash[:20]
         entry = {
             "import_id": import_id,
