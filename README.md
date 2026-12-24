@@ -69,6 +69,82 @@ selflearn360 context-apply <subject-id> <import-id> --approve
 
 The `--approve` flag is an explicit learner approval gate. Without it, no imported updates are applied. This is manual round-trip synchronisation, not a live connection.
 
+## IDE and chatbot integrations
+
+SelfLearn360 works with AI assistants you already use. Choose the integration supported by the exact product surface (IDE/CLI, desktop app or hosted chatbot). **MCP provides live tool access and durable writes; instructions and file exchange do not provide automatic synchronisation.**
+
+### IDEs and coding assistants
+
+| IDE / coding assistant | Integration path | Setup status |
+|---|---|---|
+| **VS Code + GitHub Copilot** | Native Copilot MCP configuration using the portable `mcpServers` format (`.mcp.json`) | Installer-supported. Workspace-root configuration availability depends on the Copilot harness/settings in your VS Code version; verify in the Copilot MCP management UI. |
+| **Kiro** | `.kiro/settings/mcp.json`; optional steering at `.kiro/steering/aiplf-learning.md` | Installer-supported. |
+| **OpenAI Codex** | `.codex/config.toml`; project instructions in `AGENTS.md` | Installer-supported. |
+| **Cursor** | `.cursor/mcp.json`; project rules in `.cursor/rules/aiplf-learning.mdc` | Installer-supported. |
+| **Claude Code** | Workspace `.mcp.json`; project guidance in `CLAUDE.md` | Installer-supported. |
+| **Gemini CLI** | `.gemini/settings.json`; project guidance in `GEMINI.md` | Installer-supported. |
+| **Google Antigravity** | Local stdio MCP in `.agents/mcp_config.json` or Antigravity MCP settings | Manual configuration. The SelfLearn360 installer does not yet configure Antigravity. |
+
+Install the MCP configuration for supported clients from the repository root:
+
+```bash
+selflearn360 install-mcp --target . --client all
+```
+
+The installer supports Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex. It creates project-scoped configuration and uses the active Python environment; it does not install Python or SelfLearn360 into another environment. Review generated paths before sharing configuration files.
+
+For Antigravity, install SelfLearn360 in the Python environment available to Antigravity, then add the following server entry to workspace `.agents/mcp_config.json` (or use Antigravity's MCP configuration UI). Preserve existing `mcpServers` entries and replace the example paths:
+
+```json
+{
+  "mcpServers": {
+    "selflearn360": {
+      "command": "C:\\path\\to\\selflearn360\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "aiplf.mcp_server"],
+      "env": {
+        "AIPLF_WORKSPACE": "C:\\path\\to\\selflearn360\\.selflearn360\\subjects"
+      }
+    }
+  }
+}
+```
+
+Restart/reload the IDE and confirm that `selflearn360` is connected and its tools are listed. A configuration file alone does not prove a successful MCP connection.
+
+### Chatbots and hosted AI assistants
+
+| Chatbot / product surface | Integration path | What to expect |
+|---|---|---|
+| **ChatGPT desktop app** | Codex MCP configuration (`.codex/config.toml`) | Local MCP integration when the desktop app is configured to use the Codex MCP setup. |
+| **ChatGPT web** | Hosted MCP connector / app integration | The local stdio installer does not configure ChatGPT web. SelfLearn360 does not currently provide a hosted public MCP endpoint; hosted deployment/connector setup is a separate requirement. |
+| **ChatGPT Projects** | Project instructions + uploaded framework files + learner-context export/import | Guided learning in the Project. Use file exchange for reviewed progress updates; instructions and uploaded files alone do not write to the local workspace. |
+| **Claude chat / Claude Projects** | Project instructions + project knowledge files + learner-context export/import | Instruction-led learning with manual progress synchronisation. Separate from Claude Code, which supports live MCP through the installer. |
+| **Gemini chat / Gems** | Gem instructions + knowledge files + learner-context export/import | Instruction-led learning with manual progress synchronisation. Separate from Gemini CLI, which supports live MCP through the installer. |
+
+For chat-only assistants, export learner context, provide it with the portable assistant instructions, then import and review the returned package:
+
+```bash
+selflearn360 context-export <subject-id>
+# Provide the exported JSON and integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md to the chatbot.
+selflearn360 context-import <subject-id> --input updated-context.json
+selflearn360 context-imports <subject-id>
+selflearn360 context-apply <subject-id> <import-id> --approve
+```
+
+The final `--approve` is required before supported updates are applied. This is a user-mediated round trip, not live synchronisation.
+
+### Integration guides and official client references
+
+- [MCP client configuration and verification](docs/MCP_CLIENT_CONFIGURATION.md)
+- [Platform-specific IDE and chatbot instructions](docs/PLATFORM_INTEGRATIONS.md)
+- [Universal AI integration architecture and capability model](docs/UNIVERSAL_AI_INTEGRATION.md)
+- [Portable assistant instructions](integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md)
+- [VS Code / GitHub Copilot MCP configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)
+- [Kiro MCP configuration](https://kiro.dev/docs/mcp/configuration/)
+- [Google Antigravity MCP configuration](https://antigravity.google/docs/mcp)
+
+**Compatibility note:** product names do not guarantee identical capabilities across IDE, CLI, desktop and web versions. Confirm MCP support and tool invocation in the exact client version you use. See the detailed guides for configuration scope, security and known limitations.
+
 ## MCP tools
 
 Core learning:
