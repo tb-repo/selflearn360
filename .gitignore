@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SelfLearn360 local configuration and learner workspaces
+.env
+.env.*
+!.env.example
+subjects/
+*.jsonl
+.DS_Store
+Thumbs.db
