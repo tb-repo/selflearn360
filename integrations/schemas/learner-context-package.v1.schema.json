@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://selflearn360.dev/schemas/learner-context-package.v1.json",
+  "title": "SelfLearn360 Learner Context Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "journey_id",
+    "exported_at",
+    "sync_mode",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "journey_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "exported_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sync_mode": {
+      "enum": [
+        "round_trip",
+        "session_only"
+      ]
+    },
+    "source_adapter": {
+      "type": "string"
+    },
+    "records": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "learner_profile": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "curriculum": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "progress": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "research_sources": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "claim_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "revision_queue": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "proposed_updates": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
