@@ -1,17 +1,22 @@
 """SelfLearn360 MCP server. The host model teaches; this service owns learner state."""
 from __future__ import annotations
 
+import json
 import os
 from typing import Any
 
 from mcp.server import MCPServer
 
+from .assessment import AssessmentService
 from .config import load_settings
 from .orchestration import LearningService
 from .prompts import CORE_POLICY
+from .research import ResearchConfigurationError, ResearchProviderError, ResearchService
 
 settings = load_settings()
 service = LearningService(settings.workspace)
+research_service = ResearchService(settings.workspace)
+assessment_service = AssessmentService(settings.workspace)
 mcp = MCPServer("SelfLearn360")
 
 WORKFLOW_GUIDANCE = """SelfLearn360 learning workflow:
@@ -19,21 +24,18 @@ WORKFLOW_GUIDANCE = """SelfLearn360 learning workflow:
 2. Discover the learner's goal, starting point, constraints and available time conversationally.
 3. Draft an outcome-based curriculum and save it as a draft.
 4. Obtain explicit learner approval before activating the curriculum.
-5. Teach interactively in the host conversation; give practice before solutions where suitable.
-6. Record sessions and actual learner evidence. Session recording alone never changes competency.
-7. Record competency assessments only against explicit outcomes and evidence.
-8. Use retrieval-practice tools to schedule spaced revision.
-9. Report progress from saved records; never invent source verification or learner achievement.
+5. Research the approved scope using authoritative sources; preserve source IDs, URLs, retrieval dates and exact passages.
+6. Teach interactively in the host conversation; give practice before solutions where suitable.
+7. Record sessions and actual learner evidence. Session recording alone never changes competency.
+8. Score assessment items against a declared rubric; use the adaptive next action and retain the item-level evidence.
+9. Record claim-to-source evidence with exact quotations. Host assessments are not independent fact-checks.
+10. Use retrieval-practice tools to schedule spaced revision and check the dashboard for due work.
+11. Report only what saved records support; distinguish retrieved, host-assessed and independently verified evidence.
 The MCP server stores local Markdown/JSON records. The connected AI host supplies the model and teaching conversation.
 """
 
 @mcp.tool()
-def start_learning_journey(
-    topic: str,
-    learning_goal: str = "",
-    current_level: str = "Not assessed",
-    minutes_per_week: int = 180,
-) -> dict[str, Any]:
+def start_learning_journey(topic: str, learning_goal: str = "", current_level: str = "Not assessed", minutes_per_week: int = 180) -> dict[str, Any]:
     """Create or resume a learner journey and return its next orchestration action."""
     return service.start_learning(topic, learning_goal, current_level, minutes_per_week)
 
@@ -51,50 +53,39 @@ def get_learning_state(subject_id: str) -> dict[str, Any]:
 
 
 @mcp.tool()
-def save_curriculum_draft(
-    subject_id: str,
-    curriculum_markdown: str,
-    replace_existing: bool = False,
-) -> dict[str, Any]:
+def save_curriculum_draft(subject_id: str, curriculum_markdown: str, replace_existing: bool = False) -> dict[str, Any]:
     """Save a proposed curriculum. Saving a draft does not approve or activate it."""
     return service.save_curriculum_draft(subject_id, curriculum_markdown, replace_existing)
 
 
 @mcp.tool()
-def approve_curriculum(
-    subject_id: str,
-    learner_approved: bool,
-    replace_active_curriculum: bool = False,
-) -> dict[str, Any]:
+def approve_curriculum(subject_id: str, learner_approved: bool, replace_active_curriculum: bool = False) -> dict[str, Any]:
     """Activate a curriculum only after explicit learner approval."""
     return service.approve_curriculum(subject_id, learner_approved, replace_active_curriculum)
 
 
 @mcp.tool()
-def record_learning_session(
-    subject_id: str,
-    session_summary: str,
-    learner_evidence: str = "",
-    next_steps: str = "",
-) -> dict[str, Any]:
+def record_learning_session(subject_id: str, session_summary: str, learner_evidence: str = "", next_steps: str = "") -> dict[str, Any]:
     """Append a session record. This tool never awards competency by itself."""
     return service.record_learning_session(subject_id, session_summary, learner_evidence, next_steps)
 
 
 @mcp.tool()
-def record_competency_assessment(
-    subject_id: str,
-    competency: str,
-    status: str,
-    evidence: str,
-    independent_performance: bool = False,
-    retention_check_passed: bool = False,
-) -> dict[str, Any]:
+def record_competency_assessment(subject_id: str, competency: str, status: str, evidence: str, independent_performance: bool = False, retention_check_passed: bool = False) -> dict[str, Any]:
     """Record evidence against a curriculum outcome; mastery requires independence and retention."""
-    return service.record_competency_assessment(
-        subject_id, competency, status, evidence,
-        independent_performance, retention_check_passed,
-    )
+    return service.record_competency_assessment(subject_id, competency, status, evidence, independent_performance, retention_check_passed)
+
+
+@mcp.tool()
+def record_adaptive_assessment(subject_id: str, competency: str, items: list[dict[str, Any]], independent_performance: bool = False, retention_check_passed: bool = False) -> dict[str, Any]:
+    """Score 1–50 rubric items and return an evidence-linked competency recommendation and adaptive next step."""
+    return assessment_service.record_assessment(subject_id, competency, items, independent_performance, retention_check_passed)
+
+
+@mcp.tool()
+def get_learning_dashboard(subject_id: str) -> dict[str, Any]:
+    """Summarise saved learning progress, assessment trends, research provenance and due revision actions."""
+    return assessment_service.dashboard(subject_id)
 
 
 @mcp.tool()
@@ -107,6 +98,42 @@ def record_retrieval_practice(subject_id: str, concept: str, outcome: str) -> di
 def get_revision_queue(subject_id: str, include_future: bool = False) -> dict[str, Any]:
     """Return due revision items, optionally including future scheduled reviews."""
     return service.get_revision_queue(subject_id, include_future)
+
+
+@mcp.tool()
+def research_learning_topic(subject_id: str, query: str, country: str = "IN", max_tokens: int = 4096) -> dict[str, Any]:
+    """Search and retrieve source-grounded research context using Brave LLM Context; requires BRAVE_SEARCH_API_KEY."""
+    try:
+        return research_service.research(subject_id, query, country, max_tokens)
+    except (ResearchConfigurationError, ResearchProviderError, ValueError) as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+@mcp.tool()
+def list_research_sources(subject_id: str) -> dict[str, Any]:
+    """List source records retrieved for a learning journey."""
+    try:
+        return research_service.list_sources(subject_id)
+    except (ResearchProviderError, ValueError) as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+@mcp.tool()
+def get_research_source(subject_id: str, source_id: str) -> dict[str, Any]:
+    """Read a stored source record and its retrieved content snippets."""
+    try:
+        return research_service.get_source(subject_id, source_id)
+    except (ResearchProviderError, ValueError) as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+@mcp.tool()
+def record_claim_evidence(subject_id: str, claim: str, source_id: str, exact_quote: str, assessment: str, rationale: str) -> dict[str, Any]:
+    """Record host-assessed claim support against a verbatim quote present in a retrieved source."""
+    try:
+        return research_service.record_claim_evidence(subject_id, claim, source_id, exact_quote, assessment, rationale)
+    except (ResearchProviderError, ValueError) as exc:
+        return {"status": "error", "message": str(exc)}
 
 
 @mcp.resource("selflearn360://framework/policy")
@@ -124,8 +151,26 @@ def learning_workflow() -> str:
 @mcp.resource("selflearn360://journeys/{subject_id}")
 def journey_resource(subject_id: str) -> str:
     """Read a journey as JSON through the MCP resource interface."""
-    import json
     return json.dumps(service.get_learning_state(subject_id), ensure_ascii=False, indent=2)
+
+
+@mcp.resource("selflearn360://research/{subject_id}")
+def research_resource(subject_id: str) -> str:
+    """Read source provenance and claim evidence for a learning journey."""
+    try:
+        return json.dumps({
+            "sources": research_service.list_sources(subject_id),
+            "claim_evidence": _read_claim_evidence(subject_id),
+        }, ensure_ascii=False, indent=2)
+    except (ResearchProviderError, ValueError) as exc:
+        return json.dumps({"status": "error", "message": str(exc)})
+
+
+def _read_claim_evidence(subject_id: str) -> list[dict[str, Any]]:
+    path = research_service._subject(subject_id) / "CLAIM_EVIDENCE.json"
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def main() -> None:
@@ -136,10 +181,7 @@ def main() -> None:
     if transport == "streamable-http":
         host = os.getenv("SELFLEARN360_MCP_HOST", "127.0.0.1").strip()
         if host not in {"127.0.0.1", "localhost", "::1"}:
-            raise SystemExit(
-                "Remote binding is disabled until an authenticated deployment is configured. "
-                "Use loopback for local development."
-            )
+            raise SystemExit("Remote binding is disabled until an authenticated deployment is configured. Use loopback for local development.")
         port = int(os.getenv("SELFLEARN360_MCP_PORT", "8000"))
         mcp.run(transport="streamable-http", host=host, port=port)
         return
