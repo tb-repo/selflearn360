@@ -36,7 +36,7 @@ Restart/reload the client and verify that the MCP server and tools are available
 
 ### Enable research (optional)
 
-Set `BRAVE_SEARCH_API_KEY` in the environment inherited by the MCP server process. PowerShell:
+Set `BRAVE_SEARCH_API_KEY` in the environment inherited by the MCP server process. You can copy `.env.example` to the gitignored local `.env` file and fill the key, or set it in PowerShell:
 
 ```powershell
 $env:BRAVE_SEARCH_API_KEY = "<your-key>"
