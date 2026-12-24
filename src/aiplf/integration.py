@@ -164,6 +164,8 @@ class ContextExchangeService:
             return {"status": "not_found", "import_id": import_id}
         if entry.get("review_status") == "applied":
             return {"status": "already_applied", "import_id": import_id, "results": entry.get("apply_results", [])}
+        if entry.get("review_status") == "apply_failed_or_partial":
+            return {"status": "partial_requires_manual_reconciliation", "import_id": import_id, "results": entry.get("apply_results", [])}
         updates = entry.get("proposed_updates", [])
         allowed = {"session_record", "retrieval_practice", "assessment_record"}
         for index, update in enumerate(updates, start=1):
