@@ -6,6 +6,7 @@ import os
 from typing import Any
 
 from mcp.server import MCPServer
+from pydantic import BaseModel, Field
 
 from .assessment import AssessmentService
 from .config import load_settings
@@ -18,6 +19,15 @@ service = LearningService(settings.workspace)
 research_service = ResearchService(settings.workspace)
 assessment_service = AssessmentService(settings.workspace)
 mcp = MCPServer("SelfLearn360")
+
+class AssessmentItem(BaseModel):
+    question: str = Field(description="Question or practical task presented to the learner.")
+    learner_response: str = Field(description="The learner's response or submitted work.")
+    evidence: str = Field(description="Observable evidence used by the host to score the response.")
+    score: float = Field(ge=0, description="Awarded score for this item.")
+    max_score: float = Field(default=4.0, gt=0, le=100, description="Maximum possible score for this item.")
+    feedback: str = Field(default="", description="Optional formative feedback.")
+
 
 WORKFLOW_GUIDANCE = """SelfLearn360 learning workflow:
 1. Start or resume a journey and read its saved state before asking discovery questions.
@@ -77,9 +87,12 @@ def record_competency_assessment(subject_id: str, competency: str, status: str, 
 
 
 @mcp.tool()
-def record_adaptive_assessment(subject_id: str, competency: str, items: list[dict[str, Any]], independent_performance: bool = False, retention_check_passed: bool = False) -> dict[str, Any]:
+def record_adaptive_assessment(subject_id: str, competency: str, items: list[AssessmentItem], independent_performance: bool = False, retention_check_passed: bool = False) -> dict[str, Any]:
     """Score 1–50 rubric items and return an evidence-linked competency recommendation and adaptive next step."""
-    return assessment_service.record_assessment(subject_id, competency, items, independent_performance, retention_check_passed)
+    return assessment_service.record_assessment(
+        subject_id, competency, [item.model_dump() for item in items],
+        independent_performance, retention_check_passed,
+    )
 
 
 @mcp.tool()
