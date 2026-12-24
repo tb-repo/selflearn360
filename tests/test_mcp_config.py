@@ -79,6 +79,21 @@ def test_codex_existing_config_is_merged_and_validated(tmp_path: Path):
     assert config["mcp_servers"]["selflearn360"]["env"]["AIPLF_WORKSPACE"].endswith(".selflearn360/subjects")
 
 
+def test_codex_force_replaces_nested_server_table_only(tmp_path: Path):
+    path = tmp_path / ".codex/config.toml"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        '[mcp_servers.selflearn360]\ncommand = "old"\nargs = []\n\n'
+        '[mcp_servers.selflearn360.env]\nOLD = "value"\n\n'
+        '[mcp_servers.other]\ncommand = "keep"\n'
+    )
+    install_mcp_configs(tmp_path, ["codex"], force=True)
+    config = tomllib.loads(path.read_text())
+    assert config["mcp_servers"]["selflearn360"]["command"] == str(Path(sys.executable).resolve())
+    assert config["mcp_servers"]["other"]["command"] == "keep"
+    assert "OLD" not in config["mcp_servers"]["selflearn360"]["env"]
+
+
 def test_unknown_client_is_rejected(tmp_path: Path):
     with pytest.raises(ValueError, match="Unknown MCP client"):
         install_mcp_configs(tmp_path, ["unknown"])
