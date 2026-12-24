@@ -6,6 +6,8 @@
 - Added portable assistant instructions for chat-only AI hosts.
 - Added MCP capability discovery and portable learner context export/import.
 - Added review-gated import queue, duplicate package detection and explicit learner-approved application for session, retrieval-practice and assessment updates.
+- Added CLI file bridge for chat-only assistants without MCP.
+- Added JSON Schema conformance tests for capability and learner-context contracts.
 - Added integration service and MCP protocol tests; CI validation is pending.
 
 ## 0.6.0 — Research, evidence, adaptive assessment and protocol validation
