@@ -58,7 +58,9 @@ def test_research_persists_source_provenance_and_claim_quote(monkeypatch, tmp_pa
     assert service.record_claim_evidence(
         subject, "Another claim", source_id, "A fabricated quote", "supports", "Reason"
     )["status"] == "quote_not_found"
-    assert len(service.list_sources(subject)["sources"]) == 1\n    assert (tmp_path / subject / "RESEARCH_REGISTER.md").exists()\n    assert "No sources have been verified yet." in (tmp_path / subject / "SOURCE_REGISTER.md").read_text()
+    assert len(service.list_sources(subject)["sources"]) == 1
+    assert (tmp_path / subject / "RESEARCH_REGISTER.md").exists()
+    assert "No sources have been verified yet." in (tmp_path / subject / "SOURCE_REGISTER.md").read_text()
     evidence = json.loads((tmp_path / subject / "CLAIM_EVIDENCE.json").read_text())
     assert len(evidence) == 1
 
