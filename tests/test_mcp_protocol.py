@@ -21,6 +21,8 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
             names = {tool.name for tool in listed.tools}
             assessment_tool = next(tool for tool in listed.tools if tool.name == "record_adaptive_assessment")
             item_schema = assessment_tool.input_schema["properties"]["items"]["items"]
+            if "$ref" in item_schema:
+                item_schema = assessment_tool.input_schema["$defs"][item_schema["$ref"].rsplit("/", 1)[-1]]
             assert item_schema["properties"]["question"]["type"] == "string"
             assert item_schema["properties"]["score"]["type"] == "number"
             assert {
