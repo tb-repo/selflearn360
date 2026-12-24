@@ -8,6 +8,7 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import json
+import math
 import os
 import re
 
@@ -49,7 +50,7 @@ class ResearchService:
 
     def __init__(self, workspace_root: Path, api_key: str | None = None):
         self.root = Path(workspace_root).expanduser().resolve()
-        self.api_key = api_key or os.getenv("BRAVE_SEARCH_API_KEY", "").strip()
+        self.api_key = (api_key if api_key is not None else os.getenv("BRAVE_SEARCH_API_KEY", "")).strip()
 
     def _subject(self, subject_id: str) -> Path:
         from .workspace import slugify
@@ -140,7 +141,7 @@ class ResearchService:
                 by_url[url] = record
                 added.append(record["source_id"])
         _atomic_json(sources_file, sources)
-        _refresh_source_register(path, sources)
+        _refresh_research_register(path, sources)
         return {
             "status": "completed",
             "query": query.strip(),
@@ -199,9 +200,9 @@ class ResearchService:
         return {"status": "recorded", **record}
 
 
-def _refresh_source_register(path: Path, sources: list[dict[str, Any]]) -> None:
+def _refresh_research_register(path: Path, sources: list[dict[str, Any]]) -> None:
     rows = [
-        "| {id} | {title} | {url} | Web search extraction | {checked} | {query} | Retrieved; claim verification pending |".format(
+        "| {id} | {title} | {url} | Brave LLM Context | {checked} | {query} | Retrieved; claim verification pending |".format(
             id=item["source_id"],
             title=str(item["title"]).replace("|", "\\|"),
             url=item["url"],
@@ -211,14 +212,14 @@ def _refresh_source_register(path: Path, sources: list[dict[str, Any]]) -> None:
         for item in sources
     ]
     content = (
-        f"# Source register — {path.name}\n\n"
-        "Sources are indexed from Brave Search LLM Context. Retrieval is not fact-checking; "
-        "see CLAIM_EVIDENCE.json for host-assessed claim-to-quote links.\n\n"
-        "| ID | Title | URL | Source type | Date retrieved | Query | Verification status |\n"
+        f"# Research register — {path.name}\n\n"
+        "Machine-retrieved source index. The manually curated SOURCE_REGISTER.md is not modified. "
+        "Retrieval is not fact-checking; see CLAIM_EVIDENCE.json for host-assessed claim-to-quote links.\n\n"
+        "| ID | Title | URL | Provider | Date retrieved | Query | Verification status |\n"
         "|---|---|---|---|---|---|---|\n"
         + ("\n".join(rows) if rows else "No sources retrieved yet.")
         + "\n"
     )
-    temp = path / ".SOURCE_REGISTER.md.tmp"
+    temp = path / ".RESEARCH_REGISTER.md.tmp"
     temp.write_text(content, encoding="utf-8")
-    temp.replace(path / "SOURCE_REGISTER.md")
+    temp.replace(path / "RESEARCH_REGISTER.md")
