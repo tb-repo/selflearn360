@@ -25,7 +25,7 @@ def capability_manifest() -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "adapter_id": "selflearn360.mcp.local",
-        "adapter_version": "0.7.0-dev",
+        "adapter_version": "0.7.0.dev0",
         "host_name": None,
         "transport": "mcp",
         "authentication_mode": "local_process",
