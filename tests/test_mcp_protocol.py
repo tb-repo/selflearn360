@@ -3,7 +3,8 @@ from pathlib import Path
 
 from mcp import Client
 
-from aiplf.assessment import AssessmentService\nfrom aiplf.integration import ContextExchangeService
+from aiplf.assessment import AssessmentService
+from aiplf.integration import ContextExchangeService
 from aiplf.orchestration import LearningService
 from aiplf.research import ResearchService
 
@@ -13,7 +14,8 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
 
     monkeypatch.setattr(mcp_server, "service", LearningService(tmp_path))
     monkeypatch.setattr(mcp_server, "assessment_service", AssessmentService(tmp_path))
-    monkeypatch.setattr(mcp_server, "research_service", ResearchService(tmp_path, api_key=""))\n    monkeypatch.setattr(mcp_server, "context_service", ContextExchangeService(tmp_path))
+    monkeypatch.setattr(mcp_server, "research_service", ResearchService(tmp_path, api_key=""))
+    monkeypatch.setattr(mcp_server, "context_service", ContextExchangeService(tmp_path))
 
     async def exercise():
         async with Client(mcp_server.mcp) as client:
@@ -31,6 +33,10 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
                 "record_claim_evidence",
                 "record_adaptive_assessment",
                 "get_learning_dashboard",
+                "get_integration_capabilities",
+                "export_learner_context",
+                "import_learner_context",
+                "list_context_imports",
             }.issubset(names)
             result = await client.call_tool("start_learning_journey", {
                 "topic": "Protocol Integration Test",
@@ -41,6 +47,9 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
             dashboard = await client.call_tool("get_learning_dashboard", {
                 "subject_id": "protocol-integration-test",
             })
-            assert dashboard.structured_content["status"] == "found"\n            manifest = await client.call_tool("get_integration_capabilities", {})\n            assert manifest.structured_content["transport"] == "mcp"\n            exported = await client.call_tool("export_learner_context", {"subject_id": "protocol-integration-test"})\n            assert exported.structured_content["status"] == "exported"\n            assert exported.structured_content["package"]["schema_version"] == "1.0"
+            assert dashboard.structured_content["status"] == "found"
+            manifest = await client.call_tool("get_integration_capabilities", {})\n            assert manifest.structured_content["transport"] == "mcp"
+            exported = await client.call_tool("export_learner_context", {"subject_id": "protocol-integration-test"})\n            assert exported.structured_content["status"] == "exported"
+            assert exported.structured_content["package"]["schema_version"] == "1.0"
 
     asyncio.run(exercise())
