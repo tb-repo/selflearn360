@@ -110,7 +110,7 @@ Do not expose the HTTP server publicly or use this prototype as the sole control
 pytest -q
 ```
 
-CI runs Python 3.11/3.12, in-process MCP protocol tests and MCP Inspector stdio tool-list/tool-call checks.
+CI tests Python 3.11, 3.12, 3.13 and 3.14, including in-process MCP protocol tests and MCP Inspector stdio tool-list/tool-call checks.
 
 ## License
 
