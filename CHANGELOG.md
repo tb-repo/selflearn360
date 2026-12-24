@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — MCP orchestration foundation
+- Added a local MCP server using the official MCP Python SDK.
+- Exposed tools to create/resume journeys, read state, save/approve curricula, record sessions and competency evidence, and schedule retrieval practice.
+- Added deterministic orchestration service with approval and mastery gates.
+- Added local revision queue and orchestration tests.
+- Added MCP setup, host workflow, transport and security documentation.
+- Upgraded minimum Python version to 3.11 for the current MCP SDK.
+
 ## 0.3.0 — Universal steering and platform integrations
 - Added canonical Universal Learning Steering policy.
 - Added installer for Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor and Kiro.

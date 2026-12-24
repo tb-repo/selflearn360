@@ -3,36 +3,34 @@
 **Universal AI-Powered Learning Ecosystem**  
 *Own Your Learning. Grow Without Limits.*
 
-SelfLearn360 is an AI-agnostic learning ecosystem built around the **AIPLF (AI Personal Learning Framework)**. It is intended to make structured, personalised learning portable across AI assistants, IDE agents and model providers.
+SelfLearn360 is an AI-agnostic learning orchestration platform built around the **AIPLF (AI Personal Learning Framework)**. It separates the learner's workflow and durable progress from the AI model, so learners can use compatible chat assistants and IDE agents without depending on a single provider's memory.
 
-> **Current release: 0.3.0 prototype.** The current repository contains the executable Python foundation and universal IDE/chat steering assets. It is not yet a production-ready, multi-user hosted platform.
+> **Current release: 0.4.0 — MCP orchestration foundation.** The project now exposes the core learning lifecycle and learner records through a local Model Context Protocol (MCP) server. It remains an early, single-user prototype rather than a hosted production service.
 
-## What is available in v0.3.0
+## What is available in v0.4.0
 
-- Python CLI for starting topics, continuing sessions, drafting/approving curricula, checkpoints and progress inspection.
-- LiteLLM-based provider adapter, keeping subject records independent of a specific model provider.
-- Portable Markdown subject workspaces for curriculum, progress, source register, session history and learning materials.
-- Canonical AIPLF learning and safety policy.
-- Steering-file installer for Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor and AWS Kiro.
-- Setup assets for ChatGPT Projects, Claude Projects and Gemini Gems. Hosted chat products require one-time manual setup.
-- Automated tests for CLI imports, safety patterns, workspace behaviour and steering generation.
+- **MCP server** exposing learning journey, curriculum, session, competency and revision tools to compatible AI hosts.
+- **Deterministic workflow control** for creating/resuming journeys, saving curriculum drafts, requiring explicit approval, recording learner evidence and scheduling revision.
+- **Portable learner state** in Markdown and JSON files under the configured workspace.
+- **Provider-neutral architecture:** the MCP service does not call a model; the connected AI host supplies the model and teaches in the conversation.
+- **Baseline safety checks** before creating or persisting learning records.
+- Python CLI and LiteLLM provider adapter for the original standalone workflow.
+- Universal IDE steering installer for Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor and AWS Kiro.
+- Chat setup assets for ChatGPT Projects, Claude Projects and Gemini Gems.
 
-## Design principles
+## Architecture
 
-1. **AI agnostic:** separate learning rules and portable learner records from model providers.
-2. **360-degree learning lifecycle:** Discover → Diagnose → Design → Approve → Teach → Practise → Evaluate → Adapt → Reinforce → Report.
-3. **Evidence-based competency:** lesson delivery is not evidence of mastery; learners must demonstrate capability.
-4. **Trusted knowledge:** prioritise authoritative sources, preserve provenance and disclose uncertainty.
-5. **Safety by design:** refuse operational assistance that enables cybercrime, unauthorised intrusion, terrorism, weapons development, exploitation of classified information or attacks on critical infrastructure. Safe educational, historical, legal, scientific-foundation, defensive and preventive learning remains in scope.
-6. **Human approval:** learners approve curriculum scope and meaningful progression changes.
-7. **Portable state:** Markdown records remain readable and editable without SelfLearn360.
+The learner interacts with an AI host. The host calls SelfLearn360 MCP tools to manage state and workflow. SelfLearn360—not the model—controls curriculum approval, evidence recording, revision scheduling and persistence.
+
+See [MCP orchestration](docs/MCP_ORCHESTRATION.md) and [architecture](docs/ARCHITECTURE.md).
 
 ## Quick start
 
 ### Requirements
 
-- Python 3.10 or newer
-- A supported model provider/account, or a local model endpoint supported by LiteLLM
+- Python 3.11 or newer
+- A compatible MCP host for the tool-based experience
+- A model provider/account configured in the host; the MCP service itself does not need model credentials
 
 ### Install
 
@@ -45,53 +43,60 @@ source .venv/bin/activate
 pip install -e ".[test]"
 ```
 
-Copy `.env.example` to `.env` and configure a LiteLLM model identifier and the appropriate provider credentials. Example identifiers are placeholders; use a model available to your account.
+### Start the MCP server
 
-```dotenv
-AIPLF_MODEL=openai/<model-name>
-AIPLF_WORKSPACE=./subjects
+```bash
+selflearn360-mcp
 ```
 
-Never commit `.env`, API keys or other credentials.
+The default transport is stdio, intended for a local MCP host to launch as a subprocess. Configure the host with the absolute path to the installed `selflearn360-mcp` executable and set `AIPLF_WORKSPACE` to the folder where learner records should be stored.
 
-### Start a learning journey
+For a local Streamable HTTP development endpoint:
+
+```bash
+SELFLEARN360_MCP_TRANSPORT=streamable-http selflearn360-mcp
+```
+
+The server binds to `127.0.0.1:8000` by default. Remote binding is intentionally disabled until an authenticated deployment is implemented. See [MCP setup and host workflow](docs/MCP_ORCHESTRATION.md).
+
+### Existing CLI workflow
+
+The original CLI remains available:
 
 ```bash
 aiplf start "AWS Solution Architecture"
-```
-
-Continue the topic, draft and approve its curriculum, add a checkpoint and inspect progress:
-
-```bash
-aiplf chat aws-solution-architecture "I want to design secure, resilient and cost-effective AWS solutions."
+aiplf chat aws-solution-architecture "I want to design secure and resilient AWS solutions."
 aiplf design aws-solution-architecture
 aiplf approve aws-solution-architecture
-aiplf checkpoint aws-solution-architecture "Practised multi-AZ and multi-region trade-offs."
 aiplf status aws-solution-architecture
-aiplf list-subjects
 ```
 
-The CLI command remains `aiplf` because AIPLF is the underlying framework.
+## Design principles
 
-## IDE and chat integrations
+1. **AI agnostic:** learning policy and learner records are independent of model providers.
+2. **360-degree lifecycle:** Discover → Diagnose → Design → Approve → Teach → Practise → Evaluate → Adapt → Reinforce → Report.
+3. **Evidence-based competency:** lesson delivery is not proof of mastery.
+4. **Trusted knowledge:** authoritative sources and provenance are required for factual learning material.
+5. **Safety by design:** do not enable cybercrime, unauthorised intrusion, terrorism, weapons development, exploitation of classified information or attacks on critical infrastructure. Safe educational, historical, legal, scientific-foundation, defensive and preventive learning remains in scope.
+6. **Human approval:** learners approve curriculum scope before it becomes active.
+7. **Portable state:** Markdown and JSON records remain readable outside SelfLearn360.
 
-Generate native steering files in a project repository:
+## MCP capabilities
 
-```bash
-aiplf install-steering --target . --platform all
-# or target one platform
-aiplf install-steering --target . --platform cursor
-```
+- `start_learning_journey`
+- `list_learning_journeys`
+- `get_learning_state`
+- `save_curriculum_draft`
+- `approve_curriculum`
+- `record_learning_session`
+- `record_competency_assessment`
+- `record_retrieval_practice`
+- `get_revision_queue`
 
-The installer preserves existing files unless `--force` is explicitly supplied. Review generated files before committing them. For hosted chat products, follow the one-time manual setup guide in [`docs/PLATFORM_INTEGRATIONS.md`](docs/PLATFORM_INTEGRATIONS.md). Project/Gem instructions do not automatically grant local filesystem access or guarantee persistent writes.
-
-## Architecture and project status
-
-- [Architecture](docs/ARCHITECTURE.md)
-- [Platform integration guide](docs/PLATFORM_INTEGRATIONS.md)
-- [Quality and safety](docs/QUALITY_AND_SAFETY.md)
-- [Implementation status](IMPLEMENTATION_STATUS.md)
-- [Changelog](CHANGELOG.md)
+Resources:
+- `selflearn360://framework/policy`
+- `selflearn360://framework/workflow`
+- `selflearn360://journeys/{subject_id}`
 
 ## Validation
 
@@ -99,19 +104,19 @@ The installer preserves existing files unless `--force` is explicitly supplied. 
 pytest -q
 ```
 
-The v0.3.0 source archive passed 13 automated tests before publication. Run the suite in your environment to confirm the checkout and dependencies. Live model-provider calls were not part of that test run.
+The repository includes deterministic orchestration tests for idempotent journey creation, curriculum approval, evidence handling, mastery validation, revision scheduling and safety rejection. The MCP protocol layer should also be exercised with the official MCP Inspector and each target host before relying on it.
 
 ## Known limitations
 
-- No connected research/search connectors or automated claim-level source verification.
-- The current safety gate is a baseline pattern/keyword layer, not a comprehensive classifier or security boundary.
-- No independent post-generation moderation, full structured progress state machine or provider capability benchmark.
-- No hosted UI, authentication, multi-user isolation, encrypted secret store, audit system or deployment hardening.
-- No automatic setup inside hosted chat products.
-- Model output and moderation capabilities vary by provider; identical outcomes are not guaranteed.
+- Single-user local workspace; no multi-tenant identity or concurrent-write locking.
+- No hosted endpoint, OAuth/authentication, TLS termination, tenant isolation, audit service or backup/restore workflow.
+- No automated web research, source retrieval or claim-level citation verification.
+- Baseline pattern-based safety checks are not a comprehensive classifier or high-assurance security boundary.
+- No independent post-generation moderation or provider-parity evaluation.
+- ChatGPT/Claude/Gemini MCP availability and setup depend on the specific product, plan and client version.
 
-Do not deploy this prototype as the sole control for high-risk use. See [Quality and safety](docs/QUALITY_AND_SAFETY.md).
+Do not expose the HTTP server publicly or use this prototype as the sole control for high-risk learning. See [quality and safety](docs/QUALITY_AND_SAFETY.md).
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [LICENSE](LICENSE).

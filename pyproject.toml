@@ -4,17 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "selflearn360"
-version = "0.3.0"
+version = "0.4.0"
 description = "SelfLearn360: universal AI-powered learning ecosystem built on AIPLF"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [{name = "SelfLearn360 contributors"}]
 dependencies = [
   "typer>=0.12,<1.0",
   "rich>=13.7,<15.0",
   "litellm>=1.50,<2.0",
-  "python-dotenv>=1.0,<2.0"
+  "python-dotenv>=1.0,<2.0",\n  "mcp>=2.3,<3"
 ]
 
 [project.optional-dependencies]
@@ -22,7 +22,7 @@ test = ["pytest>=8.0,<9.0"]
 
 [project.scripts]
 selflearn360 = "aiplf.cli:app"
-aiplf = "aiplf.cli:app"
+aiplf = "aiplf.cli:app"\nselflearn360-mcp = "aiplf.mcp_server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

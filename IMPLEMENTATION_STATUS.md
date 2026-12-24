@@ -1,29 +1,38 @@
-# Implementation status — SelfLearn360 0.3.0
+# Implementation status — SelfLearn360 0.4.0
 
 SelfLearn360 is the product identity; AIPLF (AI Personal Learning Framework) is its underlying learning framework.
 
-## Delivered
-- Python CLI and provider-neutral LiteLLM adapter.
-- Markdown subject workspace creation and session persistence.
-- Baseline safety gate and shared learning policy.
-- Universal learning steering policy generated from one canonical source.
-- Installer for Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor and Kiro instruction files.
-- Chat setup assets and instructions for ChatGPT Projects, Claude Projects and Gemini Gems.
-- Installer tests, including preservation of existing files and force-overwrite behaviour.
+## Delivered in 0.4.0
+- Local MCP server using the official MCP Python SDK.
+- MCP tools for starting/resuming journeys, listing journeys, reading state, saving curriculum drafts, explicit curriculum approval, session recording, competency evidence, retrieval scheduling and revision queue retrieval.
+- Deterministic orchestration service separated from the model provider.
+- Mastery gate requiring independent performance and a passed retention check.
+- Local Markdown/JSON learner-state persistence.
+- Loopback-only Streamable HTTP development transport; stdio remains the default.
+- Automated tests for journey idempotency, curriculum approval, evidence handling, mastery validation, revision scheduling and blocked requests.
+
+## Previously delivered
+- Python CLI and LiteLLM adapter.
+- AIPLF learning and safety policy.
+- Universal steering installer for Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor and Kiro.
+- Chat setup assets for ChatGPT Projects, Claude Projects and Gemini Gems.
 
 ## Not yet delivered
-- Research/search connectors and claim-level source verification.
+- Hosted authenticated MCP endpoint with OAuth, TLS, tenant isolation and deployment hardening.
+- Multi-user identity and isolated learner profiles.
+- Conflict-safe concurrent writes, database-backed state, backups and restore.
+- Automated trusted-source research, retrieval connectors and claim-level citation verification.
 - Independent moderation/classification and post-generation safety validation.
-- Structured curriculum/progress state machine and evidence-validated writes.
-- Provider capability negotiation and cross-provider evaluation benchmark.
-- Browser UI, user authentication, encrypted secret management and deployment hardening.
-- Automatic spaced-revision scheduler.
-- Automated installation inside hosted chat products; their Project/Gem settings and knowledge uploads require a one-time user action.
+- Provider capability negotiation and cross-provider quality/safety benchmark.
+- Browser-based learner dashboard.
+- Automated notifications or background scheduling for due revisions.
 
-## Verification
-- Original v0.3.0 package test suite: 13 tests passed before repository publication.
-- Live provider calls have not been validated without configured credentials.
-- Platform support must be tested against the exact client, version and account/workspace configuration. Instruction files steer model behaviour; they do not create runtime tools or guarantee safety.
+## Verification status
+- v0.3.0 source archive passed 13 tests before publication.
+- v0.4.0 adds orchestration unit tests; run `pytest -q` after installing the updated dependencies.
+- MCP protocol compatibility should be checked with the MCP Inspector and each target host.
+- Live model-provider calls are not required by the MCP server and have not been used to validate host-side teaching quality.
+- The official MCP SDK v2 requires Python 3.11 or newer.
 
-## Maturity
-SelfLearn360 0.3.0 is an executable prototype with IDE steering-file generation. It is not a production-ready or high-assurance system. The pattern-based safety gate is only a baseline and must not be the sole control for high-risk use.
+## Maturity and safety
+SelfLearn360 0.4.0 is an MCP-enabled local orchestration prototype, not a production multi-user platform. The baseline safety gate is defence-in-depth, not a comprehensive classifier or high-assurance security boundary. Do not expose the local HTTP server publicly. Remote deployment requires authentication, tenant isolation, TLS, audit logging, rate limits, backups, security testing and operational controls.

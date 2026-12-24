@@ -1,0 +1,1 @@
+def test_mcp_server_module_imports_without_starting_transport():\n    from aiplf import mcp_server\n\n    assert mcp_server.mcp is not None\n    assert mcp_server.service is not None\n

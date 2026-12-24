@@ -19,11 +19,11 @@ def create_subject(root: Path, topic: str) -> Path:
     (path / "sessions").mkdir()
     today = date.today().isoformat()
     (path / "CURRICULUM.md").write_text(
-        f"""# CURRICULUM — {topic}\n\n**Framework version:** AIPLF 0.3.0  \n**Curriculum version:** 0.1.0  \n**Status:** Discovery in progress — Not approved  \n**Created:** {today}\n\n## Learning goal\n\nTo be defined with the learner during discovery.\n\n## Learner profile and starting point\n\nPending discovery and, where useful, a diagnostic activity.\n\n## Scope and boundaries\n\nPending discovery and safety assessment.\n\n## Curriculum map\n\nNot generated until learner discovery is sufficiently complete.\n\n## Approval\n\n- **Status:** Pending learner approval\n- **Approved on:** Not yet approved\n""",
+        f"""# CURRICULUM — {topic}\n\n**Framework version:** AIPLF 0.4.0  \n**Curriculum version:** 0.1.0  \n**Status:** Discovery in progress — Not approved  \n**Created:** {today}\n\n## Learning goal\n\nTo be defined with the learner during discovery.\n\n## Learner profile and starting point\n\nPending discovery and, where useful, a diagnostic activity.\n\n## Scope and boundaries\n\nPending discovery and safety assessment.\n\n## Curriculum map\n\nNot generated until learner discovery is sufficiently complete.\n\n## Approval\n\n- **Status:** Pending learner approval\n- **Approved on:** Not yet approved\n""",
         encoding="utf-8",
     )
     (path / "PROGRESS.md").write_text(
-        f"""# PROGRESS — {topic}\n\n**Framework version:** AIPLF 0.3.0  \n**Curriculum version:** 0.1.0  \n**Record version:** 0.1.0  \n**Last updated:** {today}  \n**Programme status:** Discovery\n\n## Current position\n\n- **Stage:** Learner discovery\n- **Next action:** Answer the agent's discovery questions.\n- **Curriculum approval:** Pending\n\n## Learner profile\n\nPending discovery.\n\n## Competency ledger\n\nNo competencies assessed yet.\n\n## Session history\n\nNo learning sessions recorded yet.\n\n## Record integrity\n\nOnly observed learner performance may be recorded as evidence. Curriculum generation or lesson delivery does not establish competence.\n""",
+        f"""# PROGRESS — {topic}\n\n**Framework version:** AIPLF 0.4.0  \n**Curriculum version:** 0.1.0  \n**Record version:** 0.1.0  \n**Last updated:** {today}  \n**Programme status:** Discovery\n\n## Current position\n\n- **Stage:** Learner discovery\n- **Next action:** Answer the agent's discovery questions.\n- **Curriculum approval:** Pending\n\n## Learner profile\n\nPending discovery.\n\n## Competency ledger\n\nNo competencies assessed yet.\n\n## Session history\n\nNo learning sessions recorded yet.\n\n## Record integrity\n\nOnly observed learner performance may be recorded as evidence. Curriculum generation or lesson delivery does not establish competence.\n""",
         encoding="utf-8",
     )
     (path / "SOURCE_REGISTER.md").write_text(
@@ -40,7 +40,7 @@ def create_subject(root: Path, topic: str) -> Path:
 def append_session(path: Path, user_text: str, assistant_text: str) -> Path:
     sessions = path / "sessions"
     sessions.mkdir(exist_ok=True)
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     target = sessions / f"{stamp}.md"
     target.write_text(
         f"# Session {stamp}\n\n## Learner\n\n{user_text}\n\n## Agent\n\n{assistant_text}\n",
