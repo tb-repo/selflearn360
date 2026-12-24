@@ -11,57 +11,7 @@ SelfLearn360 is an AI-agnostic learning orchestration platform built around the 
 
 The diagram shows how different AI experiences connect to the same learning workflow and learner record. Tool-enabled IDEs use the local MCP server for live operations; chat-only assistants use a user-mediated context-file round trip.
 
-```mermaid
-flowchart TB
-    learner([Learner])
-
-    subgraph hosts[AI experiences — bring your own assistant]
-        ide[IDE agents<br/>VS Code · Kiro · Codex<br/>Cursor · Claude Code · Gemini CLI · Antigravity]
-        chat[Chat assistants<br/>ChatGPT · Claude · Gemini]
-        model[(Host AI model<br/>teaches and evaluates)]
-    end
-
-    subgraph adapters[Integration layer]
-        mcp[MCP adapter<br/>local stdio server]
-        files[Portable context bridge<br/>JSON export / import]
-        rules[Project instructions<br/>steering and prompt assets]
-    end
-
-    subgraph core[SelfLearn360 learning orchestration]
-        journey[Journey and learner profile]
-        curriculum[Curriculum design<br/>and learner approval]
-        learn[Teach · Practise · Evaluate<br/>Adapt · Reinforce]
-        evidence[Research and evidence<br/>assessment · revision]
-    end
-
-    state[(Local learner workspace<br/>JSON and Markdown records)]
-
-    learner --> ide
-    learner --> chat
-    ide <--> mcp
-    chat <--> rules
-    chat <--> files
-    mcp <--> journey
-    files -->|export context| state
-    state -->|context snapshot| files
-    files -->|reviewed import<br/>explicit learner approval| journey
-    journey --> curriculum --> learn --> evidence
-    evidence <--> state
-    journey <--> state
-    model <--> ide
-    model <--> chat
-    ide -. host model interaction .-> model
-    chat -. host model interaction .-> model
-
-    classDef host fill:#e8f1ff,stroke:#4779b8,color:#17365d
-    classDef adapter fill:#e9f7ef,stroke:#4b9467,color:#174d2b
-    classDef engine fill:#fff3df,stroke:#c28a35,color:#68450b
-    classDef store fill:#f1eaff,stroke:#8665b5,color:#3d285f
-    class ide,chat,model host
-    class mcp,files,rules adapter
-    class journey,curriculum,learn,evidence engine
-    class state store
-```
+![SelfLearn360 integration and learning architecture](docs/images/selflearn360-architecture.svg)
 
 **Key distinction:** the host AI provides the conversational teaching experience. SelfLearn360 owns the canonical learning workflow and local learner state. MCP writes are live; file-based chatbot updates are queued and require explicit learner approval before supported changes are applied. The diagram represents the current local prototype, not a deployed hosted service.
 
