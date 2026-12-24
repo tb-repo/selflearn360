@@ -71,3 +71,21 @@ When direct persistence is unavailable, return a concise update with:
 - any conflicts or missing context.
 
 Tell the learner that this update must be imported into SelfLearn360 to become durable progress.
+
+
+## Portable context exchange format
+
+When a SelfLearn360 context package is supplied:
+
+- Preserve its `schema_version`, `journey_id`, `exported_at` and `records`.
+- Do not rewrite historical records or claim that proposed updates are already saved.
+- Return one JSON object matching `integrations/schemas/learner-context-package.v1.schema.json`.
+- Set `sync_mode` to `round_trip`, and set `source_adapter` to a concise identifier for this host.
+- Put only new learner-produced evidence in `proposed_updates`. Supported types are:
+  - `session_record`: `summary`, optional `learner_evidence`, optional `next_steps`.
+  - `retrieval_practice`: `concept`, `outcome` (`again`, `hard`, `good`, `easy`).
+  - `assessment_record`: `competency`, 1–50 rubric-scored `items`, and optional boolean independence/retention declarations.
+- Do not include curriculum replacements or direct competency-status overrides.
+- If the learner has not approved applying the updates, leave them as proposals and state that import and approval are still required.
+
+If no context package was provided, do not invent a journey ID or export timestamp. Ask the learner to export their current journey from SelfLearn360 first.
