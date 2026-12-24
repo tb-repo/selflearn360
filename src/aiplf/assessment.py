@@ -133,7 +133,10 @@ class AssessmentService:
         queue = _load_json(path / "REVISION_QUEUE.json", [])
         today = datetime.now(timezone.utc).date().isoformat()
         due = sorted([item for item in queue if item.get("due_date", "") <= today], key=lambda item: item.get("due_date", ""))
-        mastered = len({item["competency"] for item in assessments if item.get("status") == "mastered"})
+        latest_by_competency = {}
+        for attempt in assessments:
+            latest_by_competency[attempt["competency"]] = attempt
+        mastered = sum(1 for attempt in latest_by_competency.values() if attempt.get("status") == "mastered")
         latest = assessments[-1] if assessments else None
         next_actions = []
         if "**Status:** Approved" not in curriculum:
