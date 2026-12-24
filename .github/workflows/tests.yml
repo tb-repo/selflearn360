@@ -14,7 +14,7 @@ jobs:
       matrix:
         python-version: ["3.11", "3.12"]
     env:
-      AIPLF_WORKSPACE: ${{ runner.temp }}/selflearn360-ci-workspace
+      AIPLF_WORKSPACE: ${{ github.workspace }}/.selflearn360-ci-workspace
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
