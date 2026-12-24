@@ -1,4 +1,4 @@
-# SelfLearn360 MCP orchestration — v0.6.0
+# SelfLearn360 MCP orchestration — v0.7.0 development
 
 ## Purpose
 
