@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import sys
 import typer
 from rich.console import Console
@@ -11,6 +12,7 @@ from .safety import assess
 from .workspace import append_session, create_subject, recent_context, slugify
 from .steering import install_steering
 from .mcp_config import install_mcp_configs
+from .integration import ContextExchangeService
 
 app = typer.Typer(no_args_is_help=True, help="AI-agnostic Personal Learning Framework")
 console = Console()
@@ -201,6 +203,65 @@ def install_mcp_command(
     ))
     console.print("[yellow]Restart or reload the selected AI clients, then verify that SelfLearn360 tools are listed. "
                   "The installer does not install Python or the SelfLearn360 package in another environment.[/yellow]")
+
+
+@app.command("context-export")
+def context_export(
+    subject: str,
+    output: Path | None = typer.Option(None, "--output", "-o", help="Output JSON package path"),
+):
+    """Export a portable learner context package for a chat-only AI assistant."""
+    service = ContextExchangeService(load_settings().workspace)
+    try:
+        result = service.export_context(subject)
+    except ValueError as exc:
+        console.print(f"[red]Context export failed:[/red] {exc}")
+        raise typer.Exit(code=1)
+    target = output or Path(f"selflearn360-context-{slugify(subject)}.json")
+    target = target.expanduser().resolve()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(result["package"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    console.print(f"[green]Portable context exported:[/green] {target}")
+
+
+@app.command("context-import")
+def context_import(
+    subject: str,
+    input_file: Path = typer.Option(..., "--input", "-i", exists=True, dir_okay=False, readable=True, help="Portable learner context JSON file"),
+):
+    """Validate and queue a portable context package for learner review."""
+    service = ContextExchangeService(load_settings().workspace)
+    try:
+        package = json.loads(input_file.read_text(encoding="utf-8"))
+        result = service.import_context(subject, package)
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        console.print(f"[red]Context import failed:[/red] {exc}")
+        raise typer.Exit(code=1)
+    console.print(Panel(json.dumps(result, indent=2, ensure_ascii=False), title="Context import"))
+
+
+@app.command("context-imports")
+def context_imports(subject: str):
+    """List portable context packages awaiting learner review."""
+    service = ContextExchangeService(load_settings().workspace)
+    try:
+        result = service.list_imports(subject)
+    except ValueError as exc:
+        console.print(f"[red]Unable to list context imports:[/red] {exc}")
+        raise typer.Exit(code=1)
+    console.print(Panel(json.dumps(result, indent=2, ensure_ascii=False), title="Pending context imports"))
+
+
+@app.command("context-apply")
+def context_apply(
+    subject: str,
+    import_id: str,
+    approve: bool = typer.Option(False, "--approve", help="Explicitly approve applying the imported updates"),
+):
+    """Apply a reviewed portable context import; requires the explicit --approve flag."""
+    service = ContextExchangeService(load_settings().workspace)
+    result = service.apply_import(subject, import_id, learner_approved=approve)
+    console.print(Panel(json.dumps(result, indent=2, ensure_ascii=False), title="Context import application"))
 
 
 if __name__ == "__main__":
