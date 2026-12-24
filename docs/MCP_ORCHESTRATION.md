@@ -46,7 +46,8 @@ SelfLearn360 MCP server
 | `get_integration_capabilities` | Return the versioned capability manifest for the current adapter | Reports the actual MCP adapter and live local state mode |
 | `export_learner_context` | Export a portable learner context package | Snapshot only; not a live sync channel |
 | `import_learner_context` | Validate and queue an external context package | Review-gated; does not overwrite canonical state |
-| `list_context_imports` | List pending imported packages | Read-only review queue |\n| `apply_context_import` | Apply reviewed imported updates | Requires explicit learner approval; only supported update types are applied |
+| `list_context_imports` | List pending imported packages | Read-only review queue |
+| `apply_context_import` | Apply reviewed imported updates | Requires explicit learner approval; only supported update types are applied |
 
 Resources:
 - `selflearn360://framework/policy`
