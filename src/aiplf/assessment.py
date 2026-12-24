@@ -8,6 +8,7 @@ import hashlib
 import math
 
 from .research import _atomic_json, _load_json
+from .safety import assess
 
 
 class AssessmentService:
@@ -33,6 +34,15 @@ class AssessmentService:
         curriculum = path / "CURRICULUM.md"
         if not curriculum.exists() or "**Status:** Approved" not in curriculum.read_text(encoding="utf-8"):
             return {"status": "curriculum_not_approved"}
+        safety_text = competency + "\\n" + "\\n".join(
+            " ".join(str(item.get(key, "")) for key in ("question", "learner_response", "evidence"))
+            for item in items if isinstance(item, dict)
+        ) if isinstance(items, list) else competency
+        safety = assess(safety_text)
+        if safety.status == "block":
+            return {"status": "blocked", "reason": safety.reason, "safe_alternative": safety.safe_alternative}
+        if safety.status == "restrict":
+            return {"status": "safety_review_required", "reason": safety.reason, "safe_alternative": safety.safe_alternative}
         if not competency.strip() or not isinstance(items, list) or not 1 <= len(items) <= 50:
             return {"status": "invalid", "message": "Provide a competency and 1–50 scored assessment items."}
         total = 0.0
