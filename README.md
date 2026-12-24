@@ -65,7 +65,7 @@ Core learning:
 Research and progress:
 - `research_learning_topic`, `list_research_sources`, `get_research_source`
 - `record_claim_evidence`, `record_adaptive_assessment`, `get_learning_dashboard`
-- `get_integration_capabilities`, `export_learner_context`, `import_learner_context`, `list_context_imports`
+- `get_integration_capabilities`, `export_learner_context`, `import_learner_context`, `list_context_imports`, `apply_context_import`
 
 Resources:
 - `selflearn360://framework/policy`
@@ -73,7 +73,7 @@ Resources:
 - `selflearn360://journeys/{subject_id}`
 - `selflearn360://research/{subject_id}`
 
-For non-MCP chat assistants, call `export_learner_context` and provide the resulting package together with [portable assistant instructions](integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md). After the learning session, return a package through `import_learner_context`; review the queued updates before applying them. This is round-trip synchronisation, not a live connection.
+For non-MCP chat assistants, call `export_learner_context` and provide the resulting package together with [portable assistant instructions](integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md). After the learning session, return a package through `import_learner_context`; inspect it with `list_context_imports`, then explicitly approve with `apply_context_import`. This is round-trip synchronisation, not a live connection.
 
 ## Evidence boundaries
 
