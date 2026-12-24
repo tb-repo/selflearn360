@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://selflearn360.dev/schemas/integration-capability-manifest.v1.json",
+  "title": "SelfLearn360 Integration Capability Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "adapter_id",
+    "adapter_version",
+    "transport",
+    "capabilities",
+    "state_sync_mode"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "adapter_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "host_name": {
+      "type": ["string", "null"]
+    },
+    "transport": {
+      "enum": [
+        "mcp",
+        "native_connector",
+        "instructions",
+        "file_exchange",
+        "provider_api",
+        "other"
+      ]
+    },
+    "authentication_mode": {
+      "enum": [
+        "none",
+        "host_managed",
+        "customer_managed",
+        "oauth",
+        "local_process",
+        "other"
+      ]
+    },
+    "state_sync_mode": {
+      "enum": [
+        "live",
+        "round_trip",
+        "session_only",
+        "read_only"
+      ]
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "journey_read",
+        "journey_start",
+        "curriculum_draft",
+        "curriculum_approve",
+        "session_record",
+        "assessment_record",
+        "research_retrieve",
+        "evidence_record",
+        "revision_read",
+        "revision_record",
+        "dashboard_read",
+        "context_export",
+        "context_import"
+      ],
+      "properties": {
+        "journey_read": {
+          "type": "boolean"
+        },
+        "journey_start": {
+          "type": "boolean"
+        },
+        "curriculum_draft": {
+          "type": "boolean"
+        },
+        "curriculum_approve": {
+          "type": "boolean"
+        },
+        "session_record": {
+          "type": "boolean"
+        },
+        "assessment_record": {
+          "type": "boolean"
+        },
+        "research_retrieve": {
+          "type": "boolean"
+        },
+        "evidence_record": {
+          "type": "boolean"
+        },
+        "revision_read": {
+          "type": "boolean"
+        },
+        "revision_record": {
+          "type": "boolean"
+        },
+        "dashboard_read": {
+          "type": "boolean"
+        },
+        "context_export": {
+          "type": "boolean"
+        },
+        "context_import": {
+          "type": "boolean"
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
