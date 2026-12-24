@@ -59,8 +59,8 @@ npx -y @modelcontextprotocol/inspector --cli python -m aiplf.mcp_server --method
 For an assistant without MCP or a native connector, use the portable file exchange workflow:
 
 ```bash
-selflearn360 context-export <subject-id> --output learner-context.json
-# Attach learner-context.json and integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md to the AI chat.
+selflearn360 context-export <subject-id>
+# Attach the exported file path printed by the command and integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md to the AI chat.
 # Ask the assistant to return an updated JSON context package.
 selflearn360 context-import <subject-id> --input updated-context.json
 selflearn360 context-imports <subject-id>
