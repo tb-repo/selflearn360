@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 import json
 
+from .assessment import AssessmentService
 from .orchestration import LearningService
 from .workspace import slugify
 
@@ -46,8 +47,11 @@ class ContextExchangeService:
         self.learning = LearningService(self.root)
 
     def _subject_path(self, subject_id: str) -> Path:
-        path = (self.root / slugify(subject_id)).resolve()
-        if path.parent != self.root or not path.is_dir() or path.is_symlink():
+        candidate = self.root / slugify(subject_id)
+        if candidate.is_symlink():
+            raise ValueError("Learning journey path cannot be a symbolic link.")
+        path = candidate.resolve()
+        if path.parent != self.root or not path.is_dir():
             raise ValueError("Learning journey was not found.")
         return path
 
@@ -111,6 +115,8 @@ class ContextExchangeService:
         if any(not isinstance(item, dict) for item in updates):
             return {"status": "invalid", "message": "Every proposed update must be a JSON object."}
         encoded = json.dumps(package, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        if len(encoded.encode("utf-8")) > 1_000_000:
+            return {"status": "too_large", "message": "Context package exceeds the 1 MB import limit."}
         package_hash = sha256(encoded.encode("utf-8")).hexdigest()
         ledger_path = path / "CONTEXT_IMPORTS.json"
         ledger = self._read_json(ledger_path)
