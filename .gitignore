@@ -230,3 +230,9 @@ subjects/
 *.jsonl
 .DS_Store
 Thumbs.db
+
+# SelfLearn360 local learner data and portable context packages
+.selflearn360/
+selflearn360-context-*.json
+learner-context*.json
+updated-context*.json
