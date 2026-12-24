@@ -21,7 +21,7 @@ def create_subject(root: Path, topic: str) -> Path:
     (path / "CURRICULUM.md").write_text(
         f"""# CURRICULUM — {topic}
 
-**Framework version:** AIPLF 0.5.0  
+**Framework version:** AIPLF 0.6.0  
 **Curriculum version:** 0.1.0  
 **Status:** Discovery in progress — Not approved  
 **Created:** {today}
@@ -52,7 +52,7 @@ Not generated until learner discovery is sufficiently complete.
     (path / "PROGRESS.md").write_text(
         f"""# PROGRESS — {topic}
 
-**Framework version:** AIPLF 0.5.0  
+**Framework version:** AIPLF 0.6.0  
 **Curriculum version:** 0.1.0  
 **Record version:** 0.1.0  
 **Last updated:** {today}  
@@ -97,11 +97,16 @@ No sources have been verified yet.
     (path / "README.md").write_text(
         f"""# {topic}
 
-This subject workspace is managed by SelfLearn360 0.5.0 (AIPLF).
+This subject workspace is managed by SelfLearn360 0.6.0 (AIPLF).
 
 - `CURRICULUM.md` — proposed learning contract.
 - `PROGRESS.md` — learner evidence and continuity record.
-- `SOURCE_REGISTER.md` — source provenance and verification.
+- `SOURCE_REGISTER.md` — manually curated source register.
+- `RESEARCH_REGISTER.md` — generated index of retrieved web sources.
+- `RESEARCH_SOURCES.json` — retrieved source metadata and snippets.
+- `CLAIM_EVIDENCE.json` — claim-to-source evidence records.
+- `ASSESSMENTS.json` — item-level assessment history.
+- `REVISION_QUEUE.json` — scheduled retrieval practice.
 - `sessions/` — append-only session transcripts.
 - `learning-materials/` — reusable learning resources.
 
@@ -126,7 +131,7 @@ def append_session(path: Path, user_text: str, assistant_text: str) -> Path:
 
 def recent_context(path: Path, max_chars: int = 14000) -> str:
     chunks = []
-    for name in ("CURRICULUM.md", "PROGRESS.md", "SOURCE_REGISTER.md"):
+    for name in ("CURRICULUM.md", "PROGRESS.md", "SOURCE_REGISTER.md", "RESEARCH_REGISTER.md"):
         file = path / name
         if file.exists():
             chunks.append(f"\n\n--- {name} ---\n" + file.read_text(encoding="utf-8"))

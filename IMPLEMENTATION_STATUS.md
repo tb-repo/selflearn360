@@ -1,44 +1,49 @@
-# Implementation status — SelfLearn360 0.5.0
+# Implementation status — SelfLearn360 0.6.0
 
-SelfLearn360 is the product identity; AIPLF (AI Personal Learning Framework) is its underlying learning framework.
+SelfLearn360 is the product identity; AIPLF is its underlying learning framework.
+
+## Delivered in 0.6.0
+
+### MCP protocol validation
+- In-process MCP client test using the official Python SDK: lists tools, starts a journey and reads the dashboard.
+- CI uses the official MCP Inspector CLI to list tools from stdio and invoke a read-only tool.
+- Commercial host UI verification remains specific to product, account tier and version.
+
+### Research and provenance
+- Brave Search LLM Context integration using `BRAVE_SEARCH_API_KEY`.
+- Source IDs, URLs, domains, date/fetch metadata, retrieval timestamps and snippets persisted in `RESEARCH_SOURCES.json`.
+- Machine-generated `RESEARCH_REGISTER.md`; manually curated `SOURCE_REGISTER.md` is preserved.
+- Claim evidence in `CLAIM_EVIDENCE.json`, with exact quote-presence validation and explicit host-assessed status.
+
+### Adaptive assessment and progress
+- 1–50 rubric-scored assessment items with learner response and evidence requirements.
+- Thresholds: below 60 introduced; 60–79.99 practised; 80–89.99 demonstrated; 90+ mastered only when independent performance and retention are also declared.
+- Lowest-scoring item selection and adaptive next-step recommendations.
+- Assessment attempts persisted to `ASSESSMENTS.json` and summarised in `PROGRESS.md`.
+- Dashboard summarises curriculum approval, sessions, assessments, recorded mastery, sources, claim evidence and due revision.
 
 ## Delivered in 0.5.0
-- Project-scoped MCP configuration installer for Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex.
-- Native JSON and TOML configuration merging that preserves unrelated settings and server entries.
-- Explicit conflict handling; replacement of an existing SelfLearn360 entry requires --force.
-- Local learner-data directory defaults to `.selflearn360/subjects` and is added to `.gitignore`.
-- Client-specific setup and connection-verification documentation, including ChatGPT web limitations.
+- Project-scoped MCP installer for Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex.
+- Safe JSON/TOML merging, conflict handling and gitignored local learner-data directory.
 
 ## Delivered in 0.4.0
-- Local MCP server using the official MCP Python SDK.
-- MCP tools for starting/resuming journeys, listing journeys, reading state, saving curriculum drafts, explicit curriculum approval, session recording, competency evidence, retrieval scheduling and revision queue retrieval.
-- Deterministic orchestration service separated from the model provider.
-- Mastery gate requiring independent performance and a passed retention check.
-- Local Markdown/JSON learner-state persistence.
-- Loopback-only Streamable HTTP development transport; stdio remains the default.
-
-## Previously delivered
-- Python CLI and LiteLLM adapter.
-- AIPLF learning and safety policy.
-- Universal steering installer for Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor and Kiro.
-- Chat setup assets for ChatGPT Projects, Claude Projects and Gemini Gems.
-
-## Not yet delivered
-- Verified end-to-end protocol connections in every supported host; client-specific manual verification remains required.
-- Hosted authenticated MCP endpoint with OAuth, TLS, tenant isolation and deployment hardening.
-- Multi-user identity and isolated learner profiles.
-- Conflict-safe concurrent writes, database-backed state, backups and restore.
-- Automated trusted-source research, retrieval connectors and claim-level citation verification.
-- Independent moderation/classification and post-generation safety validation.
-- Provider capability negotiation and cross-provider quality/safety benchmark.
-- Browser-based learner dashboard.
-- Automated notifications or background scheduling for due revisions.
+- Local MCP server, deterministic orchestration, curriculum approval, session/competency evidence and spaced revision.
+- Local Markdown/JSON learner-state persistence; loopback-only Streamable HTTP development transport.
 
 ## Verification status
-- v0.4.0 GitHub Actions run [51543284720](https://github.com/tb-repo/selflearn360/actions/runs/51543284720) passed on Python 3.11 and 3.12: 21 tests on each version.
-- v0.5.0 installer tests are included in the current branch; CI results are pending.
-- The installer validates generated TOML and merges JSON configuration. This does not validate an actual MCP client handshake.
-- Live model-provider calls are not required by the MCP server and have not been used to validate host-side teaching quality.
+- CI runs Python 3.11 and 3.12.
+- Unit tests cover research source persistence, exact quote matching, assessment thresholds, dashboard outputs and workflow rules.
+- In-process MCP client tests validate tool discovery and invocation.
+- MCP Inspector CLI is configured to validate stdio tool listing (including strict schema portability) and read-only tool invocation. The current PR's GitHub Actions run has not been returned by the repository connector, so no v0.6.0 CI pass is claimed.
+- CI mocks the Brave provider; a real research request requires a user-supplied API key.
+- No commercial host UI has been manually tested in every supported product/version.
 
-## Maturity and safety
-SelfLearn360 0.5.0 remains an MCP-enabled local orchestration prototype, not a production multi-user platform. The baseline safety gate is defence-in-depth, not a comprehensive classifier or high-assurance security boundary. Do not expose the local HTTP server publicly. Remote deployment requires authentication, tenant isolation, TLS, audit logging, rate limits, backups, security testing and operational controls.
+## Evidence boundaries and limitations
+- Source retrieval is not fact verification. Exact quote presence is checked; semantic support is host-assessed and not independently verified.
+- Assessment scores and independence/retention declarations are supplied by the host. SelfLearn360 calculates thresholds but does not independently observe learner performance.
+- Dashboard is request-driven and surfaces due items; no background notification worker exists.
+- Brave is the first integrated provider; no provider failover exists.
+- Local workspace remains single-user; concurrent-write locking, hosted identity, OAuth, tenant isolation, TLS, audit and backup/restore are not implemented.
+- Baseline safety checks are not a comprehensive classifier or high-assurance security boundary.
+
+SelfLearn360 0.6.0 remains a local orchestration prototype. Do not expose its HTTP transport publicly or rely on it as the sole control for high-risk learning.
