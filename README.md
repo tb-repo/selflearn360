@@ -54,6 +54,21 @@ npx -y @modelcontextprotocol/inspector --cli python -m aiplf.mcp_server --method
 npx -y @modelcontextprotocol/inspector --cli python -m aiplf.mcp_server --method tools/call --tool-name list_learning_journeys --format json
 ```
 
+### Chat-only AI assistants (file-based bridge)
+
+For an assistant without MCP or a native connector, use the portable file exchange workflow:
+
+```bash
+selflearn360 context-export <subject-id> --output learner-context.json
+# Attach learner-context.json and integrations/templates/PORTABLE_ASSISTANT_INSTRUCTIONS.md to the AI chat.
+# Ask the assistant to return an updated JSON context package.
+selflearn360 context-import <subject-id> --input updated-context.json
+selflearn360 context-imports <subject-id>
+selflearn360 context-apply <subject-id> <import-id> --approve
+```
+
+The `--approve` flag is an explicit learner approval gate. Without it, no imported updates are applied. This is manual round-trip synchronisation, not a live connection.
+
 ## MCP tools
 
 Core learning:
