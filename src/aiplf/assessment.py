@@ -34,7 +34,7 @@ class AssessmentService:
         curriculum = path / "CURRICULUM.md"
         if not curriculum.exists() or "**Status:** Approved" not in curriculum.read_text(encoding="utf-8"):
             return {"status": "curriculum_not_approved"}
-        safety_text = competency + "\\n" + "\\n".join(
+        safety_text = competency + " " + " ".join(
             " ".join(str(item.get(key, "")) for key in ("question", "learner_response", "evidence"))
             for item in items if isinstance(item, dict)
         ) if isinstance(items, list) else competency
