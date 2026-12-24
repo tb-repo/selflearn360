@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040" role="img" aria-labelledby="title desc">
+  <title id="title">SelfLearn360 integration and learning architecture</title>
+  <desc id="desc">Learners use IDE agents or chat assistants. IDE agents connect through the local MCP adapter. Chat-only assistants use project instructions and a portable context bridge. Both paths connect to SelfLearn360 learning orchestration and a local learner workspace. File imports require learner approval.</desc>
+  <defs>
+    <style>
+      .h1{font:700 34px Arial,sans-serif;fill:#172b4d}.sub{font:400 17px Arial,sans-serif;fill:#526581}
+      .section{font:700 19px Arial,sans-serif;fill:#243b53}.nodeTitle{font:700 18px Arial,sans-serif;fill:#17324d}
+      .body{font:400 15px Arial,sans-serif;fill:#334e68}.small{font:400 13px Arial,sans-serif;fill:#526581}
+      .white{fill:#fff}.line{fill:none;stroke:#627d98;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+      .dash{fill:none;stroke:#829ab1;stroke-width:2.5;stroke-dasharray:8 7;stroke-linecap:round}
+      .host{fill:#eaf2ff;stroke:#4c78b8;stroke-width:2}.adapter{fill:#e8f7ef;stroke:#4b9870;stroke-width:2}
+      .engine{fill:#fff4df;stroke:#c58a35;stroke-width:2}.store{fill:#f1eaff;stroke:#8665b5;stroke-width:2}
+      .pill{fill:#fff;stroke:#cbd5e1;stroke-width:1.5}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#627d98"/></marker>
+    <marker id="greenArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4b9870"/></marker>
+  </defs>
+  <rect width="1440" height="1040" fill="#f8fafc"/>
+  <text x="64" y="68" class="h1">SelfLearn360 — Integration &amp; Learning Architecture</text>
+  <text x="64" y="100" class="sub">Bring your own AI. Keep learning workflows and durable progress in SelfLearn360.</text>
+
+  <rect x="64" y="132" width="1312" height="190" rx="18" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="92" y="168" class="section">1. Learner and AI experiences</text>
+  <rect x="104" y="194" width="210" height="88" rx="14" class="pill"/>
+  <text x="209" y="230" text-anchor="middle" class="nodeTitle">Learner</text>
+  <text x="209" y="255" text-anchor="middle" class="small">Chooses a learning goal</text>
+  <rect x="404" y="188" width="420" height="104" rx="14" class="host"/>
+  <text x="614" y="222" text-anchor="middle" class="nodeTitle">IDE agents and coding assistants</text>
+  <text x="614" y="250" text-anchor="middle" class="body">VS Code · Kiro · Codex · Cursor</text>
+  <text x="614" y="274" text-anchor="middle" class="body">Claude Code · Gemini CLI · Antigravity</text>
+  <rect x="900" y="188" width="420" height="104" rx="14" class="host"/>
+  <text x="1110" y="222" text-anchor="middle" class="nodeTitle">Chat assistants</text>
+  <text x="1110" y="250" text-anchor="middle" class="body">ChatGPT · Claude · Gemini</text>
+  <text x="1110" y="274" text-anchor="middle" class="small">Chat / Project / Gem experiences</text>
+  <path d="M314 238 H404" class="line" marker-end="url(#arrow)"/>
+  <path d="M314 250 C540 350 850 350 900 250" class="dash" marker-end="url(#arrow)"/>
+
+  <rect x="64" y="356" width="1312" height="220" rx="18" fill="#f0fdf4" stroke="#b7dfc5" stroke-width="1.5"/>
+  <text x="92" y="392" class="section">2. Integration layer</text>
+  <rect x="130" y="420" width="500" height="112" rx="14" class="adapter"/>
+  <text x="380" y="454" text-anchor="middle" class="nodeTitle">MCP adapter — local stdio server</text>
+  <text x="380" y="482" text-anchor="middle" class="body">Live tool calls · learner-state reads and writes</text>
+  <text x="380" y="508" text-anchor="middle" class="small">Installer-supported IDE / coding clients</text>
+  <rect x="810" y="420" width="500" height="112" rx="14" class="adapter"/>
+  <text x="1060" y="454" text-anchor="middle" class="nodeTitle">Portable context bridge</text>
+  <text x="1060" y="482" text-anchor="middle" class="body">Project instructions + JSON export / import</text>
+  <text x="1060" y="508" text-anchor="middle" class="small">Manual round trip · review and learner approval</text>
+  <path d="M614 292 V356 H380 V420" class="line" marker-end="url(#greenArrow)"/>
+  <path d="M1110 292 V356 H1060 V420" class="line" marker-end="url(#greenArrow)"/>
+
+  <rect x="64" y="610" width="1312" height="242" rx="18" fill="#fffbeb" stroke="#f1d39a" stroke-width="1.5"/>
+  <text x="92" y="646" class="section">3. SelfLearn360 learning orchestration</text>
+  <rect x="104" y="682" width="270" height="112" rx="14" class="engine"/>
+  <text x="239" y="718" text-anchor="middle" class="nodeTitle">Journey and profile</text>
+  <text x="239" y="748" text-anchor="middle" class="body">Discover · Diagnose</text>
+  <text x="239" y="772" text-anchor="middle" class="body">Design · Approve</text>
+  <rect x="430" y="682" width="270" height="112" rx="14" class="engine"/>
+  <text x="565" y="718" text-anchor="middle" class="nodeTitle">Learning delivery</text>
+  <text x="565" y="748" text-anchor="middle" class="body">Teach · Practise</text>
+  <text x="565" y="772" text-anchor="middle" class="body">Evaluate · Adapt</text>
+  <rect x="756" y="682" width="270" height="112" rx="14" class="engine"/>
+  <text x="891" y="718" text-anchor="middle" class="nodeTitle">Evidence and mastery</text>
+  <text x="891" y="748" text-anchor="middle" class="body">Research · Assess</text>
+  <text x="891" y="772" text-anchor="middle" class="body">Competency · Reinforce</text>
+  <rect x="1082" y="682" width="250" height="112" rx="14" class="engine"/>
+  <text x="1207" y="718" text-anchor="middle" class="nodeTitle">Progress insights</text>
+  <text x="1207" y="748" text-anchor="middle" class="body">Revision queue</text>
+  <text x="1207" y="772" text-anchor="middle" class="body">Learning dashboard</text>
+  <path d="M374 738 H430" class="line" marker-end="url(#arrow)"/>
+  <path d="M700 738 H756" class="line" marker-end="url(#arrow)"/>
+  <path d="M1026 738 H1082" class="line" marker-end="url(#arrow)"/>
+  <path d="M380 532 V610 H239 V682" class="line" marker-end="url(#arrow)"/>
+  <path d="M1060 532 V610 H239 V682" class="dash" marker-end="url(#arrow)"/>
+
+  <rect x="64" y="884" width="1312" height="112" rx="18" fill="#f5f0ff" stroke="#d6c7f2" stroke-width="1.5"/>
+  <rect x="420" y="906" width="600" height="68" rx="14" class="store"/>
+  <text x="720" y="935" text-anchor="middle" class="nodeTitle">Canonical local learner workspace</text>
+  <text x="720" y="959" text-anchor="middle" class="body">JSON / Markdown · learner profile · curriculum · sessions · assessments · evidence</text>
+  <path d="M891 794 V884" class="line" marker-end="url(#arrow)"/>
+  <path d="M239 794 V838 H420 V940" class="line" marker-end="url(#arrow)"/>
+  <text x="92" y="1022" class="small">MCP writes are live. File-based chatbot updates are queued and require explicit learner approval before supported changes are applied.</text>
+</svg>
