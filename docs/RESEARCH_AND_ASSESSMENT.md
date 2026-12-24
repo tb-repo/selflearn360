@@ -6,7 +6,11 @@ SelfLearn360 integrates the Brave Search **LLM Context** endpoint for source-gro
 
 Official API reference: https://api-dashboard.search.brave.com/documentation/services/llm-context
 
-Configure `BRAVE_SEARCH_API_KEY` in the environment inherited by the MCP server. The endpoint is `https://api.search.brave.com/res/v1/llm/context`; authentication uses `X-Subscription-Token`. PowerShell (current terminal):
+Configure `BRAVE_SEARCH_API_KEY` in the environment inherited by the MCP server. The endpoint is `https://api.search.brave.com/res/v1/llm/context`; authentication uses `X-Subscription-Token`.
+
+You may copy `.env.example` to the gitignored local `.env` file and fill the key there, or set it in your shell. Never commit `.env`.
+
+PowerShell (current terminal):
 
 ```powershell
 $env:BRAVE_SEARCH_API_KEY = "<your-key>"
