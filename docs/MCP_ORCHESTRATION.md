@@ -37,12 +37,18 @@ SelfLearn360 MCP server
 | `record_learning_session` | Append a session and learner evidence | Session delivery alone never changes competency |
 | `record_competency_assessment` | Record a competency status and evidence | Mastered requires independent performance and a passed retention check |
 | `record_retrieval_practice` | Schedule the next retrieval review | Deterministic interval calculation; no model claim of mastery |
-| `get_revision_queue` | Return due or all scheduled reviews | Reads saved schedule |\n| `research_learning_topic` | Retrieve query-grounded source passages | Requires `BRAVE_SEARCH_API_KEY`; retrieval is not fact-checking |\n| `list_research_sources` / `get_research_source` | Read stored source provenance and snippets | Retrieved content is untrusted external data |\n| `record_claim_evidence` | Link a claim to an exact source quotation | Quote presence is checked; semantic support is host-assessed |\n| `record_adaptive_assessment` | Score rubric items and recommend the next learning action | Scores and independence/retention flags are host-supplied |\n| `get_learning_dashboard` | Summarise saved progress, research and due revision | Request-driven; no background notifications |
+| `get_revision_queue` | Return due or all scheduled reviews | Reads saved schedule |
+| `research_learning_topic` | Retrieve query-grounded source passages | Requires `BRAVE_SEARCH_API_KEY`; retrieval is not fact-checking |
+| `list_research_sources` / `get_research_source` | Read stored source provenance and snippets | Retrieved content is untrusted external data |
+| `record_claim_evidence` | Link a claim to an exact source quotation | Quote presence is checked; semantic support is host-assessed |
+| `record_adaptive_assessment` | Score rubric items and recommend the next learning action | Scores and independence/retention flags are host-supplied |
+| `get_learning_dashboard` | Summarise saved progress, research and due revision | Request-driven; no background notifications |
 
 Resources:
 - `selflearn360://framework/policy`
 - `selflearn360://framework/workflow`
-- `selflearn360://journeys/{subject_id}`\n- `selflearn360://research/{subject_id}`
+- `selflearn360://journeys/{subject_id}`
+- `selflearn360://research/{subject_id}`
 
 ## Native MCP client configuration (v0.5.0)
 
