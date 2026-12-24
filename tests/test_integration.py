@@ -30,9 +30,9 @@ def test_export_import_is_round_trip_and_review_gated(tmp_path: Path):
 
     package["source_adapter"] = "portable-chatbot"
     package["proposed_updates"] = [{
-        "type": "session_summary",
+        "type": "session_record",
         "summary": "Reviewed basic concepts in a chatbot without MCP.",
-        "evidence": "Learner explained the concepts in their own words.",
+        "learner_evidence": "Learner explained the concepts in their own words.",
     }]
     imported = service.import_context(subject, package)
     assert imported["status"] == "queued_for_review"
