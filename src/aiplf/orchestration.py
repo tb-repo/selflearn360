@@ -116,10 +116,18 @@ class LearningService:
         if not path.is_dir():
             return {"status": "not_found", "subject_id": subject_id}
         result: dict[str, Any] = {"status": "found", "subject_id": path.name}
-        for filename in ("LEARNER_PROFILE.md", "CURRICULUM.md", "CURRICULUM_DRAFT.md", "PROGRESS.md", "SOURCE_REGISTER.md"):
+        for filename in ("LEARNER_PROFILE.md", "CURRICULUM.md", "CURRICULUM_DRAFT.md", "PROGRESS.md", "SOURCE_REGISTER.md", "RESEARCH_REGISTER.md"):
             file = path / filename
             if file.exists():
                 result[filename.lower().replace(".md", "")] = file.read_text(encoding="utf-8")
+        for filename in ("RESEARCH_SOURCES.json", "CLAIM_EVIDENCE.json", "ASSESSMENTS.json", "REVISION_QUEUE.json"):
+            file = path / filename
+            if file.exists():
+                try:
+                    records = json.loads(file.read_text(encoding="utf-8"))
+                    result[filename.lower().replace(".json", "")] = records[-10:] if isinstance(records, list) else records
+                except json.JSONDecodeError:
+                    result[filename.lower().replace(".json", "")] = {"status": "state_error", "message": "Stored JSON is invalid."}
         session_files = sorted((path / "sessions").glob("*.md"))[-5:]
         result["recent_sessions"] = [
             {"filename": item.name, "content": item.read_text(encoding="utf-8")}
