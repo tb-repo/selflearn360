@@ -37,6 +37,7 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
                 "export_learner_context",
                 "import_learner_context",
                 "list_context_imports",
+                "apply_context_import",
             }.issubset(names)
             result = await client.call_tool("start_learning_journey", {
                 "topic": "Protocol Integration Test",
@@ -51,5 +52,17 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
             manifest = await client.call_tool("get_integration_capabilities", {})\n            assert manifest.structured_content["transport"] == "mcp"
             exported = await client.call_tool("export_learner_context", {"subject_id": "protocol-integration-test"})\n            assert exported.structured_content["status"] == "exported"
             assert exported.structured_content["package"]["schema_version"] == "1.0"
+            package = exported.structured_content["package"]
+            package["proposed_updates"] = [{"type": "session_record", "summary": "MCP portable exchange test"}]
+            imported = await client.call_tool("import_learner_context", {
+                "subject_id": "protocol-integration-test", "package": package,
+            })
+            assert imported.structured_content["status"] == "queued_for_review"
+            applied = await client.call_tool("apply_context_import", {
+                "subject_id": "protocol-integration-test",
+                "import_id": imported.structured_content["import_id"],
+                "learner_approved": True,
+            })
+            assert applied.structured_content["status"] == "applied"
 
     asyncio.run(exercise())
