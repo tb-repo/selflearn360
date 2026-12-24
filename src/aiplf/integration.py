@@ -1,0 +1,160 @@
+"""Provider-neutral integration capability discovery and portable context exchange."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
+from typing import Any
+import json
+
+from .orchestration import LearningService
+from .workspace import slugify
+
+SCHEMA_VERSION = "1.0"
+OPERATIONS = (
+    "journey_read", "journey_start", "curriculum_draft", "curriculum_approve",
+    "session_record", "assessment_record", "research_retrieve", "evidence_record",
+    "revision_read", "revision_record", "dashboard_read", "context_export", "context_import",
+)
+
+
+def capability_manifest() -> dict[str, Any]:
+    """Describe capabilities actually provided by this local MCP adapter."""
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "adapter_id": "selflearn360.mcp.local",
+        "adapter_version": "0.7.0",
+        "host_name": None,
+        "transport": "mcp",
+        "authentication_mode": "local_process",
+        "state_sync_mode": "live",
+        "capabilities": {name: True for name in OPERATIONS},
+        "limitations": [
+            "Local single-user workspace; no tenant isolation or hosted identity.",
+            "Research retrieval requires an optional customer-supplied provider credential.",
+            "Imported host updates are queued for review and do not silently overwrite canonical records.",
+        ],
+        "notes": "The host supplies the AI model. SelfLearn360 owns workflow state and persistence.",
+    }
+
+
+class ContextExchangeService:
+    """Export portable learner snapshots and queue imported updates for explicit review."""
+
+    def __init__(self, workspace_root: Path):
+        self.root = Path(workspace_root).expanduser().resolve()
+        self.learning = LearningService(self.root)
+
+    def _subject_path(self, subject_id: str) -> Path:
+        path = (self.root / slugify(subject_id)).resolve()
+        if path.parent != self.root or not path.is_dir() or path.is_symlink():
+            raise ValueError("Learning journey was not found.")
+        return path
+
+    def export_context(self, subject_id: str) -> dict[str, Any]:
+        path = self._subject_path(subject_id)
+        state = self.learning.get_learning_state(subject_id)
+        records = {
+            "learner_profile": state.get("learner_profile"),
+            "curriculum": state.get("curriculum"),
+            "progress": state.get("progress"),
+            "sessions": state.get("recent_sessions", []),
+            "assessments": self._read_json(path / "ASSESSMENTS.json"),
+            "research_sources": self._read_json(path / "RESEARCH_SOURCES.json"),
+            "claim_evidence": self._read_json(path / "CLAIM_EVIDENCE.json"),
+            "revision_queue": self._read_json(path / "REVISION_QUEUE.json"),
+        }
+        return {
+            "status": "exported",
+            "package": {
+                "schema_version": SCHEMA_VERSION,
+                "journey_id": path.name,
+                "exported_at": datetime.now(timezone.utc).isoformat(),
+                "sync_mode": "round_trip",
+                "source_adapter": "selflearn360.mcp.local",
+                "records": records,
+                "proposed_updates": [],
+                "provenance": {
+                    "exporter": "SelfLearn360",
+                    "canonical_state": True,
+                    "host_assessments_independently_verified": False,
+                },
+                "warnings": [
+                    "This is a portable snapshot, not a live connection.",
+                    "Host-generated updates must be imported and reviewed before they affect canonical learner state.",
+                ],
+            },
+        }
+
+    def import_context(self, subject_id: str, package: dict[str, Any]) -> dict[str, Any]:
+        path = self._subject_path(subject_id)
+        if not isinstance(package, dict):
+            return {"status": "invalid", "message": "Context package must be a JSON object."}
+        required = {"schema_version", "journey_id", "exported_at", "sync_mode", "records"}
+        missing = sorted(required - package.keys())
+        if missing:
+            return {"status": "invalid", "message": "Missing required fields: " + ", ".join(missing)}
+        if package.get("schema_version") != SCHEMA_VERSION:
+            return {"status": "unsupported_schema", "supported_schema_version": SCHEMA_VERSION}
+        if package.get("journey_id") != path.name:
+            return {"status": "journey_mismatch", "message": "Package journey_id does not match the target journey."}
+        if package.get("sync_mode") not in {"round_trip", "session_only"}:
+            return {"status": "invalid", "message": "sync_mode must be round_trip or session_only."}
+        try:
+            datetime.fromisoformat(str(package["exported_at"]).replace("Z", "+00:00"))
+        except ValueError:
+            return {"status": "invalid", "message": "exported_at must be an ISO-8601 timestamp."}
+        records = package.get("records")
+        updates = package.get("proposed_updates", [])
+        if not isinstance(records, dict) or not isinstance(updates, list) or len(updates) > 100:
+            return {"status": "invalid", "message": "records must be an object and proposed_updates must be a list of at most 100 items."}
+        if any(not isinstance(item, dict) for item in updates):
+            return {"status": "invalid", "message": "Every proposed update must be a JSON object."}
+        encoded = json.dumps(package, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        package_hash = sha256(encoded.encode("utf-8")).hexdigest()
+        ledger_path = path / "CONTEXT_IMPORTS.json"
+        ledger = self._read_json(ledger_path)
+        if not isinstance(ledger, list):
+            return {"status": "state_error", "message": "CONTEXT_IMPORTS.json must contain a JSON array."}
+        existing = next((item for item in ledger if item.get("package_sha256") == package_hash), None)
+        if existing:
+            return {"status": "duplicate", "import_id": existing["import_id"], "pending_review": True}
+        import_id = "ctx_" + package_hash[:20]
+        entry = {
+            "import_id": import_id,
+            "package_sha256": package_hash,
+            "journey_id": path.name,
+            "source_adapter": str(package.get("source_adapter", "unknown"))[:200],
+            "exported_at": package["exported_at"],
+            "imported_at": datetime.now(timezone.utc).isoformat(),
+            "sync_mode": package["sync_mode"],
+            "proposed_updates": updates,
+            "review_status": "pending_learner_review",
+            "canonical_state_changed": False,
+            "note": "Imported updates are queued for review; no canonical learner records were modified.",
+        }
+        ledger.append(entry)
+        self._write_json_atomic(ledger_path, ledger)
+        return {
+            "status": "queued_for_review",
+            "import_id": import_id,
+            "proposed_updates": len(updates),
+            "canonical_state_changed": False,
+            "next_action": "Review the imported updates and apply approved changes through the appropriate SelfLearn360 workflow tools.",
+        }
+
+    @staticmethod
+    def _read_json(path: Path) -> Any:
+        if not path.exists():
+            return []
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Stored context data is invalid JSON: {path.name}") from exc
+
+    @staticmethod
+    def _write_json_atomic(path: Path, data: Any) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_name(f".{path.name}.tmp")
+        temp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        temp.replace(path)
