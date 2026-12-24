@@ -4,8 +4,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-import json
 import hashlib
+import math
 
 from .research import _atomic_json, _load_json
 
@@ -49,8 +49,8 @@ class AssessmentService:
                 max_score = float(item.get("max_score", 4))
             except (TypeError, ValueError):
                 return {"status": "invalid", "message": f"Item {index} needs numeric score and max_score."}
-            if not question or not response or not evidence or max_score <= 0 or score < 0 or score > max_score:
-                return {"status": "invalid", "message": f"Item {index} requires question, learner response, evidence and a valid score (0–max_score)."}
+            if not question or not response or not evidence or not math.isfinite(score) or not math.isfinite(max_score) or max_score <= 0 or score < 0 or score > max_score:
+                return {"status": "invalid", "message": f"Item {index} requires question, learner response, evidence and a finite valid score (0–max_score)."}
             total += score
             maximum += max_score
             cleaned.append({
@@ -74,8 +74,6 @@ class AssessmentService:
         else:
             status = "introduced"
             next_action = "Revisit prerequisite concepts, teach with a worked example, then retry a shorter formative assessment."
-        if status == "mastered" and not (independent_performance and retention_check_passed):
-            status = "demonstrated"
         lowest = sorted(cleaned, key=lambda item: item["score"] / item["max_score"])[:3]
         attempt = {
             "assessment_id": "as_" + hashlib.sha256(f"{competency}|{datetime.now(timezone.utc).isoformat()}".encode()).hexdigest()[:16],
@@ -118,7 +116,6 @@ class AssessmentService:
 
     def dashboard(self, subject_id: str) -> dict[str, Any]:
         path = self._subject(subject_id)
-        progress = (path / "PROGRESS.md").read_text(encoding="utf-8") if (path / "PROGRESS.md").exists() else ""
         curriculum = (path / "CURRICULUM.md").read_text(encoding="utf-8") if (path / "CURRICULUM.md").exists() else ""
         assessments = _load_json(path / "ASSESSMENTS.json", [])
         sources = _load_json(path / "RESEARCH_SOURCES.json", [])
@@ -153,5 +150,6 @@ class AssessmentService:
             "latest_assessment": latest,
             "next_actions": next_actions,
             "as_of": today,
+            "independently_verified": False,
             "integrity_note": "Dashboard reflects saved records. It does not independently verify host-assessed scores, claims or learner performance.",
         }
