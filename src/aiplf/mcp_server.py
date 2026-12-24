@@ -83,6 +83,15 @@ def import_learner_context(subject_id: str, package: ContextPackage) -> dict[str
 
 
 @mcp.tool()
+def apply_context_import(subject_id: str, import_id: str, learner_approved: bool) -> dict[str, Any]:
+    """Apply reviewed portable updates only after explicit learner approval."""
+    try:
+        return context_service.apply_import(subject_id, import_id, learner_approved)
+    except ValueError as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+@mcp.tool()
 def list_context_imports(subject_id: str) -> dict[str, Any]:
     """List portable context imports awaiting learner review."""
     try:
