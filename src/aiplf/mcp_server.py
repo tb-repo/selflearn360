@@ -3,12 +3,12 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any
+from typing import Any, Literal
 
 from mcp.server import MCPServer
 from pydantic import BaseModel, Field
 
-from .assessment import AssessmentService
+from .assessment import AssessmentService\nfrom .integration import ContextExchangeService, capability_manifest
 from .config import load_settings
 from .orchestration import LearningService
 from .prompts import CORE_POLICY
@@ -19,6 +19,18 @@ service = LearningService(settings.workspace)
 research_service = ResearchService(settings.workspace)
 assessment_service = AssessmentService(settings.workspace)
 mcp = MCPServer("SelfLearn360")
+
+class ContextPackage(BaseModel):
+    schema_version: str
+    journey_id: str
+    exported_at: str
+    sync_mode: Literal["round_trip", "session_only"]
+    records: dict[str, Any]
+    source_adapter: str = "unknown"
+    proposed_updates: list[dict[str, Any]] = Field(default_factory=list)
+    provenance: dict[str, Any] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
+
 
 class AssessmentItem(BaseModel):
     question: str = Field(description="Question or practical task presented to the learner.")
