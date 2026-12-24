@@ -40,10 +40,16 @@ def test_export_import_is_round_trip_and_review_gated(tmp_path: Path):
     pending = service.list_imports(subject)
     assert pending["count"] == 1
     assert pending["imports"][0]["review_status"] == "pending_learner_review"
+    import_id = imported["import_id"]
+    assert service.apply_import(subject, import_id, False)["status"] == "approval_not_granted"
+    applied = service.apply_import(subject, import_id, True)
+    assert applied["status"] == "applied"
+    assert applied["canonical_state_changed"] is True
+    assert "Reviewed basic concepts" in (tmp_path / subject / "PROGRESS.md").read_text(encoding="utf-8")
 
     duplicate = service.import_context(subject, package)
     assert duplicate["status"] == "duplicate"
-    assert service.list_imports(subject)["count"] == 1
+    assert service.list_imports(subject)["count"] == 0
 
 
 def test_import_rejects_wrong_journey_and_schema(tmp_path: Path):
