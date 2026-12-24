@@ -19,6 +19,10 @@ def test_in_process_mcp_protocol_lists_tools_and_calls_workflow(monkeypatch, tmp
         async with Client(mcp_server.mcp) as client:
             listed = await client.list_tools()
             names = {tool.name for tool in listed.tools}
+            assessment_tool = next(tool for tool in listed.tools if tool.name == "record_adaptive_assessment")
+            item_schema = assessment_tool.input_schema["properties"]["items"]["items"]
+            assert item_schema["properties"]["question"]["type"] == "string"
+            assert item_schema["properties"]["score"]["type"] == "number"
             assert {
                 "start_learning_journey",
                 "research_learning_topic",
