@@ -12,6 +12,8 @@ import math
 import os
 import re
 
+from .safety import assess
+
 API_URL = "https://api.search.brave.com/res/v1/llm/context"
 MAX_QUERY_CHARS = 600
 MAX_RESPONSE_BYTES = 2_000_000
@@ -64,6 +66,11 @@ class ResearchService:
         return "src_" + sha256(url.encode("utf-8")).hexdigest()[:16]
 
     def research(self, subject_id: str, query: str, country: str = "IN", max_tokens: int = 4096) -> dict[str, Any]:
+        safety = assess(query)
+        if safety.status == "block":
+            return {"status": "blocked", "reason": safety.reason, "safe_alternative": safety.safe_alternative}
+        if safety.status == "restrict":
+            return {"status": "safety_review_required", "reason": safety.reason, "safe_alternative": safety.safe_alternative}
         if not self.api_key:
             raise ResearchConfigurationError(
                 "BRAVE_SEARCH_API_KEY is not configured. Add it to the local environment; never put it in learner files."
@@ -132,6 +139,7 @@ class ResearchService:
                 "provider": "Brave Search LLM Context",
                 "query": query.strip(),
                 "verification_status": "retrieved_not_fact_checked",
+                "authority_status": "not_assessed",
             }
             previous = by_url.get(url)
             if previous:
