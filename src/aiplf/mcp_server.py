@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import json
 import os
-from typing import Any
+from typing import Any, Literal
 
 from mcp.server import MCPServer
 from pydantic import BaseModel, Field
 
 from .assessment import AssessmentService
+from .integration import ContextExchangeService, capability_manifest
 from .config import load_settings
 from .orchestration import LearningService
 from .prompts import CORE_POLICY
@@ -18,7 +19,20 @@ settings = load_settings()
 service = LearningService(settings.workspace)
 research_service = ResearchService(settings.workspace)
 assessment_service = AssessmentService(settings.workspace)
+context_service = ContextExchangeService(settings.workspace)
 mcp = MCPServer("SelfLearn360")
+
+class ContextPackage(BaseModel):
+    schema_version: str
+    journey_id: str
+    exported_at: str
+    sync_mode: Literal["round_trip", "session_only"]
+    records: dict[str, Any]
+    source_adapter: str = "unknown"
+    proposed_updates: list[dict[str, Any]] = Field(default_factory=list)
+    provenance: dict[str, Any] = Field(default_factory=dict)
+    warnings: list[str] = Field(default_factory=list)
+
 
 class AssessmentItem(BaseModel):
     question: str = Field(description="Question or practical task presented to the learner.")
@@ -43,6 +57,48 @@ WORKFLOW_GUIDANCE = """SelfLearn360 learning workflow:
 11. Report only what saved records support; distinguish retrieved, host-assessed and independently verified evidence.
 The MCP server stores local Markdown/JSON records. The connected AI host supplies the model and teaching conversation.
 """
+
+@mcp.tool()
+def get_integration_capabilities() -> dict[str, Any]:
+    """Return the capability manifest for this SelfLearn360 adapter and its sync mode."""
+    return capability_manifest()
+
+
+@mcp.tool()
+def export_learner_context(subject_id: str) -> dict[str, Any]:
+    """Export a versioned, portable snapshot of the learner journey for non-MCP or other AI hosts."""
+    try:
+        return context_service.export_context(subject_id)
+    except ValueError as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+@mcp.tool()
+def import_learner_context(subject_id: str, package: ContextPackage) -> dict[str, Any]:
+    """Queue a portable context package for review; imported data never silently overwrites canonical state."""
+    try:
+        return context_service.import_context(subject_id, package.model_dump())
+    except ValueError as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+@mcp.tool()
+def apply_context_import(subject_id: str, import_id: str, learner_approved: bool) -> dict[str, Any]:
+    """Apply reviewed portable updates only after explicit learner approval."""
+    try:
+        return context_service.apply_import(subject_id, import_id, learner_approved)
+    except ValueError as exc:
+        return {"status": "error", "message": str(exc)}
+
+
+@mcp.tool()
+def list_context_imports(subject_id: str) -> dict[str, Any]:
+    """List portable context imports awaiting learner review."""
+    try:
+        return context_service.list_imports(subject_id)
+    except ValueError as exc:
+        return {"status": "error", "message": str(exc)}
+
 
 @mcp.tool()
 def start_learning_journey(topic: str, learning_goal: str = "", current_level: str = "Not assessed", minutes_per_week: int = 180) -> dict[str, Any]:

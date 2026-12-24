@@ -1,49 +1,51 @@
-# Implementation status — SelfLearn360 0.6.0
+# Implementation status — SelfLearn360 v0.7.0 development
 
 SelfLearn360 is the product identity; AIPLF is its underlying learning framework.
 
+## Delivered in v0.7.0 development branch
+
+### Universal integration contracts
+- Provider-neutral integration architecture for MCP, native connectors, project instructions, file exchange and optional customer-managed APIs.
+- Versioned JSON Schemas for adapter capability manifests and portable learner context packages.
+- Portable assistant instructions for chat-only AI hosts, with explicit no-tool/no-sync behaviour.
+
+### Executable MCP integration
+- `get_integration_capabilities` returns the local MCP adapter's capability manifest and live state mode.
+- `export_learner_context` exports learner profile, curriculum, progress, recent sessions, assessments, research provenance and revision records.
+- `import_learner_context` validates package version, journey identity, timestamp, synchronisation mode, size and update structure; duplicate packages are detected.
+- `list_context_imports` exposes pending imports.
+- `apply_context_import` requires explicit learner approval and supports session records, retrieval-practice outcomes and rubric-based assessment records.
+- CLI file bridge: `context-export`, `context-import`, `context-imports` and explicit `context-apply --approve` for chat-only assistants without MCP.
+- JSON Schema validation tests cover both versioned integration contracts.
+- Imported content is treated as untrusted host output. It cannot silently replace curriculum or directly override competency records.
+
+### Tests added
+- Unit tests for capability manifest, context export/import, duplicate detection, journey/schema validation, review gating and application.
+- In-process MCP protocol tests cover capability discovery, export, import and learner-approved application.
+
 ## Delivered in 0.6.0
-
-### MCP protocol validation
-- In-process MCP client test using the official Python SDK: lists tools, starts a journey and reads the dashboard.
-- CI uses the official MCP Inspector CLI to list tools from stdio and invoke a read-only tool.
-- Commercial host UI verification remains specific to product, account tier and version.
-
-### Research and provenance
-- Brave Search LLM Context integration using `BRAVE_SEARCH_API_KEY`.
-- Source IDs, URLs, domains, date/fetch metadata, retrieval timestamps and snippets persisted in `RESEARCH_SOURCES.json`.
-- Machine-generated `RESEARCH_REGISTER.md`; manually curated `SOURCE_REGISTER.md` is preserved.
-- Claim evidence in `CLAIM_EVIDENCE.json`, with exact quote-presence validation and explicit host-assessed status.
-
-### Adaptive assessment and progress
-- 1–50 rubric-scored assessment items with learner response and evidence requirements.
-- Thresholds: below 60 introduced; 60–79.99 practised; 80–89.99 demonstrated; 90+ mastered only when independent performance and retention are also declared.
-- Lowest-scoring item selection and adaptive next-step recommendations.
-- Assessment attempts persisted to `ASSESSMENTS.json` and summarised in `PROGRESS.md`.
-- Dashboard summarises curriculum approval, sessions, assessments, recorded mastery, sources, claim evidence and due revision.
+- Brave Search LLM Context retrieval and source provenance.
+- Claim-to-source evidence ledger with exact quote-presence validation and host-assessed semantic status.
+- Adaptive assessment, progress dashboard and spaced revision integration.
+- In-process MCP client tests and MCP Inspector CLI checks configured in CI.
 
 ## Delivered in 0.5.0
-- Project-scoped MCP installer for Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex.
-- Safe JSON/TOML merging, conflict handling and gitignored local learner-data directory.
-
-## Delivered in 0.4.0
-- Local MCP server, deterministic orchestration, curriculum approval, session/competency evidence and spaced revision.
-- Local Markdown/JSON learner-state persistence; loopback-only Streamable HTTP development transport.
+- Project-scoped native MCP configuration installer for Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex.
 
 ## Verification status
-- CI runs Python 3.11 and 3.12.
-- Unit tests cover research source persistence, exact quote matching, assessment thresholds, dashboard outputs and workflow rules.
-- In-process MCP client tests validate tool discovery and invocation.
-- MCP Inspector CLI is configured to validate stdio tool listing (including strict schema portability) and read-only tool invocation. The current PR's GitHub Actions run has not been returned by the repository connector, so no v0.6.0 CI pass is claimed.
-- CI mocks the Brave provider; a real research request requires a user-supplied API key.
-- No commercial host UI has been manually tested in every supported product/version.
+- The v0.7.0 branch has not yet produced a confirmed green CI run.
+- Previous v0.6.0 and initial v0.7.0 Actions runs were reported as failures by GitHub; the connected job-list endpoint returned no job details, so the failing step is not yet established.
+- No local test execution is claimed.
+- Commercial host UI integration has not been manually verified across product versions.
 
-## Evidence boundaries and limitations
-- Source retrieval is not fact verification. Exact quote presence is checked; semantic support is host-assessed and not independently verified.
-- Assessment scores and independence/retention declarations are supplied by the host. SelfLearn360 calculates thresholds but does not independently observe learner performance.
-- Dashboard is request-driven and surfaces due items; no background notification worker exists.
-- Brave is the first integrated provider; no provider failover exists.
-- Local workspace remains single-user; concurrent-write locking, hosted identity, OAuth, tenant isolation, TLS, audit and backup/restore are not implemented.
-- Baseline safety checks are not a comprehensive classifier or high-assurance security boundary.
+## Current limitations
+- MCP is the only implemented live/stateful adapter in this branch.
+- Non-MCP chatbots use portable context round-tripping; this is not live synchronisation.
+- Native connectors for individual hosted AI products, adapter plug-in loading and conformance harnesses for multiple transports remain future implementation.
+- Context import application is an explicit batch operation; crash-safe exactly-once processing and concurrent-write locking are not yet implemented.
+- Local workspace remains single-user. Hosted identity, OAuth, tenant isolation, TLS, audit, rate limiting, backup/restore and deployment hardening are not implemented.
+- Research requires an optional customer-owned provider key. Retrieval is not fact verification.
+- Host-supplied scores and assessment declarations are not independently verified.
+- Baseline safety checks are defence-in-depth, not a high-assurance security boundary.
 
-SelfLearn360 0.6.0 remains a local orchestration prototype. Do not expose its HTTP transport publicly or rely on it as the sole control for high-risk learning.
+Do not expose the HTTP transport publicly or rely on this prototype as the sole control for high-risk learning.

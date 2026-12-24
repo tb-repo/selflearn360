@@ -120,7 +120,7 @@ class LearningService:
             file = path / filename
             if file.exists():
                 result[filename.lower().replace(".md", "")] = file.read_text(encoding="utf-8")
-        for filename in ("RESEARCH_SOURCES.json", "CLAIM_EVIDENCE.json", "ASSESSMENTS.json", "REVISION_QUEUE.json"):
+        for filename in ("RESEARCH_SOURCES.json", "CLAIM_EVIDENCE.json", "ASSESSMENTS.json", "REVISION_QUEUE.json", "CONTEXT_IMPORTS.json"):
             file = path / filename
             if file.exists():
                 try:

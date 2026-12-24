@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 — Universal AI integration (in development)
+- Defined provider-neutral integration architecture and capability tiers for MCP, native connectors, instructions, file exchange and customer-managed APIs.
+- Added versioned JSON Schemas for adapter capability manifests and portable learner context packages.
+- Added portable assistant instructions for chat-only AI hosts.
+- Added MCP capability discovery and portable learner context export/import.
+- Added review-gated import queue, duplicate package detection and explicit learner-approved application for session, retrieval-practice and assessment updates.
+- Added CLI file bridge for chat-only assistants without MCP.
+- Added JSON Schema conformance tests for capability and learner-context contracts.
+- Added integration service and MCP protocol tests; CI validation is pending.
+
 ## 0.6.0 — Research, evidence, adaptive assessment and protocol validation
 - Added Brave Search LLM Context integration with environment-only API key, source IDs, URLs, retrieval metadata and extracted snippets.
 - Added claim-to-source evidence records with deterministic exact-quote presence checks and explicit host-assessed status.
