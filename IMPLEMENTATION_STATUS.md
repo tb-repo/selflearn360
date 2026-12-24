@@ -34,7 +34,7 @@ SelfLearn360 is the product identity; AIPLF is its underlying learning framework
 - CI runs Python 3.11 and 3.12.
 - Unit tests cover research source persistence, exact quote matching, assessment thresholds, dashboard outputs and workflow rules.
 - In-process MCP client tests validate tool discovery and invocation.
-- MCP Inspector CLI validates stdio tool listing and read-only tool invocation.
+- MCP Inspector CLI is configured to validate stdio tool listing (including strict schema portability) and read-only tool invocation. The current PR's GitHub Actions run has not been returned by the repository connector, so no v0.6.0 CI pass is claimed.
 - CI mocks the Brave provider; a real research request requires a user-supplied API key.
 - No commercial host UI has been manually tested in every supported product/version.
 
