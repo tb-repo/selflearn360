@@ -21,7 +21,7 @@ def create_subject(root: Path, topic: str) -> Path:
     (path / "CURRICULUM.md").write_text(
         f"""# CURRICULUM — {topic}
 
-**Framework version:** AIPLF 0.6.0  
+**Framework version:** AIPLF 0.7.0.dev0  
 **Curriculum version:** 0.1.0  
 **Status:** Discovery in progress — Not approved  
 **Created:** {today}
@@ -52,7 +52,7 @@ Not generated until learner discovery is sufficiently complete.
     (path / "PROGRESS.md").write_text(
         f"""# PROGRESS — {topic}
 
-**Framework version:** AIPLF 0.6.0  
+**Framework version:** AIPLF 0.7.0.dev0  
 **Curriculum version:** 0.1.0  
 **Record version:** 0.1.0  
 **Last updated:** {today}  
@@ -97,7 +97,7 @@ No sources have been verified yet.
     (path / "README.md").write_text(
         f"""# {topic}
 
-This subject workspace is managed by SelfLearn360 0.6.0 (AIPLF).
+This subject workspace is managed by SelfLearn360 0.7.0.dev0 (AIPLF).
 
 - `CURRICULUM.md` — proposed learning contract.
 - `PROGRESS.md` — learner evidence and continuity record.
