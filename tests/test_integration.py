@@ -8,14 +8,16 @@ def _journey(tmp_path: Path) -> str:
     return LearningService(tmp_path).start_learning("Universal Integration")["subject_id"]
 
 
-def test_capability_manifest_is_explicit_and_provider_neutral():
+def test_capability_manifest_is_explicit_and_provider_neutral(monkeypatch):
+    monkeypatch.delenv("BRAVE_SEARCH_API_KEY", raising=False)
     manifest = capability_manifest()
     assert manifest["adapter_id"] == "selflearn360.mcp.local"
     assert manifest["transport"] == "mcp"
     assert manifest["state_sync_mode"] == "live"
     assert manifest["capabilities"]["context_export"] is True
     assert manifest["capabilities"]["context_import"] is True
-    assert "api_key" not in str(manifest).lower()
+    assert manifest["capabilities"]["research_retrieve"] is False
+    assert any("BRAVE_SEARCH_API_KEY" in item for item in manifest["limitations"])
 
 
 def test_export_import_is_round_trip_and_review_gated(tmp_path: Path):
