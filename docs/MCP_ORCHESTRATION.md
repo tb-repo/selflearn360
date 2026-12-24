@@ -43,6 +43,10 @@ SelfLearn360 MCP server
 | `record_claim_evidence` | Link a claim to an exact source quotation | Quote presence is checked; semantic support is host-assessed |
 | `record_adaptive_assessment` | Score rubric items and recommend the next learning action | Scores and independence/retention flags are host-supplied |
 | `get_learning_dashboard` | Summarise saved progress, research and due revision | Request-driven; no background notifications |
+| `get_integration_capabilities` | Return the versioned capability manifest for the current adapter | Reports the actual MCP adapter and live local state mode |
+| `export_learner_context` | Export a portable learner context package | Snapshot only; not a live sync channel |
+| `import_learner_context` | Validate and queue an external context package | Review-gated; does not overwrite canonical state |
+| `list_context_imports` | List pending imported packages | Read-only review queue |
 
 Resources:
 - `selflearn360://framework/policy`
@@ -144,3 +148,12 @@ Adaptive assessment accepts 1–50 rubric-scored items with question, learner re
 `get_learning_dashboard` surfaces saved progress, latest assessment, source and claim-evidence counts, and due revision items. It runs when called; it does not send scheduled notifications or run a background worker.
 
 See [Research and assessment](RESEARCH_AND_ASSESSMENT.md) for API setup, score bands, provenance rules and validation boundaries.
+
+
+## Universal integration and portable context (v0.7.0)
+
+SelfLearn360 does not require a model API key or a proprietary chatbot. The customer chooses their AI assistant and available integration mechanism. The local MCP adapter is the first live, stateful adapter. Chat-only hosts can use the portable assistant instruction template and a versioned learner context package.
+
+The context package is exported by `export_learner_context`. After a chat-only learning session, the host can return proposed updates through `import_learner_context`. Imports are validated and stored as pending review records; they do not modify the canonical curriculum, progress, assessments or competency ledger. Use `list_context_imports` to inspect pending packages and apply accepted updates using the existing workflow tools.
+
+The adapter capability manifest is available through `get_integration_capabilities`. It describes transport, authentication mode, state synchronisation and supported operations. Other transports must publish equivalent capability declarations before they are treated as supported.
