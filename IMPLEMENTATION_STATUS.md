@@ -1,6 +1,13 @@
-# Implementation status — SelfLearn360 0.4.0
+# Implementation status — SelfLearn360 0.5.0
 
 SelfLearn360 is the product identity; AIPLF (AI Personal Learning Framework) is its underlying learning framework.
+
+## Delivered in 0.5.0
+- Project-scoped MCP configuration installer for Claude Code, Cursor, Gemini CLI, native GitHub Copilot, Kiro and OpenAI Codex.
+- Native JSON and TOML configuration merging that preserves unrelated settings and server entries.
+- Explicit conflict handling; replacement of an existing SelfLearn360 entry requires --force.
+- Local learner-data directory defaults to `.selflearn360/subjects` and is added to `.gitignore`.
+- Client-specific setup and connection-verification documentation, including ChatGPT web limitations.
 
 ## Delivered in 0.4.0
 - Local MCP server using the official MCP Python SDK.
@@ -9,7 +16,6 @@ SelfLearn360 is the product identity; AIPLF (AI Personal Learning Framework) is 
 - Mastery gate requiring independent performance and a passed retention check.
 - Local Markdown/JSON learner-state persistence.
 - Loopback-only Streamable HTTP development transport; stdio remains the default.
-- Automated tests for journey idempotency, curriculum approval, evidence handling, mastery validation, revision scheduling and blocked requests.
 
 ## Previously delivered
 - Python CLI and LiteLLM adapter.
@@ -18,6 +24,7 @@ SelfLearn360 is the product identity; AIPLF (AI Personal Learning Framework) is 
 - Chat setup assets for ChatGPT Projects, Claude Projects and Gemini Gems.
 
 ## Not yet delivered
+- Verified end-to-end protocol connections in every supported host; client-specific manual verification remains required.
 - Hosted authenticated MCP endpoint with OAuth, TLS, tenant isolation and deployment hardening.
 - Multi-user identity and isolated learner profiles.
 - Conflict-safe concurrent writes, database-backed state, backups and restore.
@@ -28,11 +35,10 @@ SelfLearn360 is the product identity; AIPLF (AI Personal Learning Framework) is 
 - Automated notifications or background scheduling for due revisions.
 
 ## Verification status
-- v0.3.0 source archive passed 13 tests before publication.
-- GitHub Actions run [51543284720](https://github.com/tb-repo/selflearn360/actions/runs/51543284720) passed on Python 3.11 and 3.12: **21 tests passed on each version**.
-- MCP protocol compatibility should be checked with the MCP Inspector and each target host.
+- v0.4.0 GitHub Actions run [51543284720](https://github.com/tb-repo/selflearn360/actions/runs/51543284720) passed on Python 3.11 and 3.12: 21 tests on each version.
+- v0.5.0 installer tests are included in the current branch; CI results are pending.
+- The installer validates generated TOML and merges JSON configuration. This does not validate an actual MCP client handshake.
 - Live model-provider calls are not required by the MCP server and have not been used to validate host-side teaching quality.
-- The official MCP SDK v2 requires Python 3.11 or newer.
 
 ## Maturity and safety
-SelfLearn360 0.4.0 is an MCP-enabled local orchestration prototype, not a production multi-user platform. The baseline safety gate is defence-in-depth, not a comprehensive classifier or high-assurance security boundary. Do not expose the local HTTP server publicly. Remote deployment requires authentication, tenant isolation, TLS, audit logging, rate limits, backups, security testing and operational controls.
+SelfLearn360 0.5.0 remains an MCP-enabled local orchestration prototype, not a production multi-user platform. The baseline safety gate is defence-in-depth, not a comprehensive classifier or high-assurance security boundary. Do not expose the local HTTP server publicly. Remote deployment requires authentication, tenant isolation, TLS, audit logging, rate limits, backups, security testing and operational controls.
