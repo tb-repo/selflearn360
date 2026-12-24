@@ -46,7 +46,7 @@ SelfLearn360 MCP server
 | `get_integration_capabilities` | Return the versioned capability manifest for the current adapter | Reports the actual MCP adapter and live local state mode |
 | `export_learner_context` | Export a portable learner context package | Snapshot only; not a live sync channel |
 | `import_learner_context` | Validate and queue an external context package | Review-gated; does not overwrite canonical state |
-| `list_context_imports` | List pending imported packages | Read-only review queue |
+| `list_context_imports` | List pending imported packages | Read-only review queue |\n| `apply_context_import` | Apply reviewed imported updates | Requires explicit learner approval; only supported update types are applied |
 
 Resources:
 - `selflearn360://framework/policy`
@@ -154,6 +154,6 @@ See [Research and assessment](RESEARCH_AND_ASSESSMENT.md) for API setup, score b
 
 SelfLearn360 does not require a model API key or a proprietary chatbot. The customer chooses their AI assistant and available integration mechanism. The local MCP adapter is the first live, stateful adapter. Chat-only hosts can use the portable assistant instruction template and a versioned learner context package.
 
-The context package is exported by `export_learner_context`. After a chat-only learning session, the host can return proposed updates through `import_learner_context`. Imports are validated and stored as pending review records; they do not modify the canonical curriculum, progress, assessments or competency ledger. Use `list_context_imports` to inspect pending packages and apply accepted updates using the existing workflow tools.
+The context package is exported by `export_learner_context`. After a chat-only learning session, the host can return proposed updates through `import_learner_context`. Imports are validated and stored as pending review records; they do not modify the canonical curriculum, progress, assessments or competency ledger. Use `list_context_imports` to inspect pending packages. Then call `apply_context_import` with `learner_approved=true` only after the learner explicitly approves. The service currently supports session records, retrieval-practice outcomes and rubric-based assessment records. Curriculum replacement and direct competency overrides are not accepted through import.
 
 The adapter capability manifest is available through `get_integration_capabilities`. It describes transport, authentication mode, state synchronisation and supported operations. Other transports must publish equivalent capability declarations before they are treated as supported.
