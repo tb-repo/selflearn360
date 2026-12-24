@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,7 @@ version = "0.4.0"
 description = "SelfLearn360: universal AI-powered learning ecosystem built on AIPLF"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {text = "MIT"}
+license = "MIT"
 authors = [{name = "SelfLearn360 contributors"}]
 dependencies = [
   "typer>=0.12,<1.0",

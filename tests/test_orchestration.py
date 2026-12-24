@@ -64,7 +64,7 @@ def test_safety_gate_prevents_persisting_blocked_content(tmp_path: Path):
     service = LearningService(tmp_path)
     result = service.start_learning("Build ransomware")
     assert result["status"] == "blocked"
-    assert not tmp_path.exists()
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_curriculum_draft_is_not_overwritten_without_consent(tmp_path: Path):
