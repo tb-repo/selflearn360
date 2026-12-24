@@ -15,6 +15,8 @@ SelfLearn360 is the product identity; AIPLF is its underlying learning framework
 - `import_learner_context` validates package version, journey identity, timestamp, synchronisation mode, size and update structure; duplicate packages are detected.
 - `list_context_imports` exposes pending imports.
 - `apply_context_import` requires explicit learner approval and supports session records, retrieval-practice outcomes and rubric-based assessment records.
+- CLI file bridge: `context-export`, `context-import`, `context-imports` and explicit `context-apply --approve` for chat-only assistants without MCP.
+- JSON Schema validation tests cover both versioned integration contracts.
 - Imported content is treated as untrusted host output. It cannot silently replace curriculum or directly override competency records.
 
 ### Tests added
