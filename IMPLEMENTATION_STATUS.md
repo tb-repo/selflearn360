@@ -29,7 +29,7 @@ SelfLearn360 is the product identity; AIPLF (AI Personal Learning Framework) is 
 
 ## Verification status
 - v0.3.0 source archive passed 13 tests before publication.
-- v0.4.0 adds orchestration unit tests; run `pytest -q` after installing the updated dependencies.
+- GitHub Actions run [51543284720](https://github.com/tb-repo/selflearn360/actions/runs/51543284720) passed on Python 3.11 and 3.12: **21 tests passed on each version**.
 - MCP protocol compatibility should be checked with the MCP Inspector and each target host.
 - Live model-provider calls are not required by the MCP server and have not been used to validate host-side teaching quality.
 - The official MCP SDK v2 requires Python 3.11 or newer.
