@@ -211,13 +211,14 @@ def context_export(
     output: Path | None = typer.Option(None, "--output", "-o", help="Output JSON package path"),
 ):
     """Export a portable learner context package for a chat-only AI assistant."""
-    service = ContextExchangeService(load_settings().workspace)
+    settings = load_settings()
+    service = ContextExchangeService(settings.workspace)
     try:
         result = service.export_context(subject)
     except ValueError as exc:
         console.print(f"[red]Context export failed:[/red] {exc}")
         raise typer.Exit(code=1)
-    target = output or Path(f"selflearn360-context-{slugify(subject)}.json")
+    target = output or (settings.workspace.parent / "exports" / f"selflearn360-context-{slugify(subject)}.json")
     target = target.expanduser().resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result["package"], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
