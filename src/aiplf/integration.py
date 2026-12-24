@@ -105,7 +105,9 @@ class ContextExchangeService:
         if package.get("sync_mode") not in {"round_trip", "session_only"}:
             return {"status": "invalid", "message": "sync_mode must be round_trip or session_only."}
         try:
-            datetime.fromisoformat(str(package["exported_at"]).replace("Z", "+00:00"))
+            exported_at = datetime.fromisoformat(str(package["exported_at"]).replace("Z", "+00:00"))
+            if exported_at.tzinfo is None:
+                raise ValueError("Timezone is required.")
         except ValueError:
             return {"status": "invalid", "message": "exported_at must be an ISO-8601 timestamp."}
         records = package.get("records")
