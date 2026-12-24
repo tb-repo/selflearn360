@@ -260,7 +260,11 @@ def context_apply(
 ):
     """Apply a reviewed portable context import; requires the explicit --approve flag."""
     service = ContextExchangeService(load_settings().workspace)
-    result = service.apply_import(subject, import_id, learner_approved=approve)
+    try:
+        result = service.apply_import(subject, import_id, learner_approved=approve)
+    except ValueError as exc:
+        console.print(f"[red]Context application failed:[/red] {exc}")
+        raise typer.Exit(code=1)
     console.print(Panel(json.dumps(result, indent=2, ensure_ascii=False), title="Context import application"))
 
 
