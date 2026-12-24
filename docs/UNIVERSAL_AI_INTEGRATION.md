@@ -166,3 +166,19 @@ Regardless of provider, preserve source title, canonical URL, publisher/domain, 
 - Optional research providers can be enabled or disabled without breaking core learning workflows.
 - Provider-specific code does not contain duplicated learning business rules.
 - Capability limitations and state-sync mode are visible to the user.
+
+
+## v0.7.0 implementation status
+
+The first executable universal-integration slice is now implemented in the local MCP adapter:
+
+- `get_integration_capabilities` returns a versioned capability manifest, including transport and state synchronisation mode.
+- `export_learner_context` exports a versioned JSON snapshot containing learner profile, curriculum, progress, sessions, assessments, research provenance and revision records.
+- `import_learner_context` validates schema version, journey identity, timestamp, sync mode and update shape, then queues the package for review.
+- `list_context_imports` exposes pending imports.
+
+Import is deliberately **review-gated**: it does not silently merge untrusted host output into canonical learner state. Approved updates must be applied through the appropriate learning workflow tools. Duplicate package hashes are detected.
+
+The portable instruction template is the fallback for chat-only hosts. It must be supplied with a current exported context package to continue from durable state; without one, it must not claim to know the learner's saved progress.
+
+This release slice does not yet implement native adapters for every commercial AI host, an adapter plug-in loader, automatic file watching, or authenticated hosted connectors. The capability manifest is currently returned by the MCP adapter; other adapters can implement the same contract in later milestones.
