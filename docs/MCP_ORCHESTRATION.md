@@ -1,4 +1,4 @@
-# SelfLearn360 MCP orchestration — v0.5.0
+# SelfLearn360 MCP orchestration — v0.6.0
 
 ## Purpose
 
@@ -37,12 +37,12 @@ SelfLearn360 MCP server
 | `record_learning_session` | Append a session and learner evidence | Session delivery alone never changes competency |
 | `record_competency_assessment` | Record a competency status and evidence | Mastered requires independent performance and a passed retention check |
 | `record_retrieval_practice` | Schedule the next retrieval review | Deterministic interval calculation; no model claim of mastery |
-| `get_revision_queue` | Return due or all scheduled reviews | Reads saved schedule |
+| `get_revision_queue` | Return due or all scheduled reviews | Reads saved schedule |\n| `research_learning_topic` | Retrieve query-grounded source passages | Requires `BRAVE_SEARCH_API_KEY`; retrieval is not fact-checking |\n| `list_research_sources` / `get_research_source` | Read stored source provenance and snippets | Retrieved content is untrusted external data |\n| `record_claim_evidence` | Link a claim to an exact source quotation | Quote presence is checked; semantic support is host-assessed |\n| `record_adaptive_assessment` | Score rubric items and recommend the next learning action | Scores and independence/retention flags are host-supplied |\n| `get_learning_dashboard` | Summarise saved progress, research and due revision | Request-driven; no background notifications |
 
 Resources:
 - `selflearn360://framework/policy`
 - `selflearn360://framework/workflow`
-- `selflearn360://journeys/{subject_id}`
+- `selflearn360://journeys/{subject_id}`\n- `selflearn360://research/{subject_id}`
 
 ## Native MCP client configuration (v0.5.0)
 
@@ -125,3 +125,16 @@ This release provides MCP-based workflow orchestration and project-scoped local 
 - Provider parity testing across ChatGPT, Claude, Gemini and IDE agents.
 
 The deterministic safety checks are defence-in-depth, not a high-assurance security boundary. Review the quality and safety policy before using this for sensitive subjects.
+
+
+## v0.6.0 research, evidence and adaptive progress
+
+The research extension integrates Brave Search LLM Context. Set `BRAVE_SEARCH_API_KEY` in the environment inherited by the MCP process, or in the local gitignored `.env` file. The server stores source URLs, IDs, domains, retrieval metadata and extracted snippets in `RESEARCH_SOURCES.json`; `RESEARCH_REGISTER.md` is generated separately from the manually curated `SOURCE_REGISTER.md`.
+
+Claim evidence records require a stored source ID and an exact quotation that appears in the stored snippets. The server validates quotation presence and stores the host's assessment (`supports`, `contradicts`, `context_only`, `insufficient`). This is not an independent fact-check or proof of truth.
+
+Adaptive assessment accepts 1–50 rubric-scored items with question, learner response, evidence, score and maximum score. The service calculates score bands and suggests a targeted next step. A 90%+ result is labelled mastered only when the host also declares independent performance and a passed retention check. These declarations are recorded as host-supplied, not independently verified.
+
+`get_learning_dashboard` surfaces saved progress, latest assessment, source and claim-evidence counts, and due revision items. It runs when called; it does not send scheduled notifications or run a background worker.
+
+See [Research and assessment](RESEARCH_AND_ASSESSMENT.md) for API setup, score bands, provenance rules and validation boundaries.
