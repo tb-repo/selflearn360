@@ -60,8 +60,14 @@ def test_dashboard_summarises_progress_and_due_revision(tmp_path: Path):
     subject = _approved(tmp_path)
     learning = LearningService(tmp_path)
     learning.record_retrieval_practice(subject, "Functions", "again")
-    dashboard = AssessmentService(tmp_path).dashboard(subject)
+    assessor = AssessmentService(tmp_path)
+    strong = [{"question": "Implement", "learner_response": "Working code", "evidence": "Independent task", "score": 4}]
+    weak = [{"question": "Implement", "learner_response": "Partial code", "evidence": "Follow-up task", "score": 2}]
+    assessor.record_assessment(subject, "Functions", strong, True, True)
+    assessor.record_assessment(subject, "Functions", weak)
+    dashboard = assessor.dashboard(subject)
     assert dashboard["curriculum_approved"] is True
     assert dashboard["revision_items_total"] == 1
     assert dashboard["sessions_recorded"] == 0
+    assert dashboard["mastered_competencies_in_assessments"] == 0
     assert dashboard["independently_verified"] is False
