@@ -182,3 +182,16 @@ Import is deliberately **review-gated**: it does not silently merge untrusted ho
 The portable instruction template is the fallback for chat-only hosts. It must be supplied with a current exported context package to continue from durable state; without one, it must not claim to know the learner's saved progress.
 
 This release slice does not yet implement native adapters for every commercial AI host, an adapter plug-in loader, automatic file watching, or authenticated hosted connectors. The capability manifest is currently returned by the MCP adapter; other adapters can implement the same contract in later milestones.
+
+
+### File-based bridge implementation
+
+For chat-only assistants that cannot call MCP tools, the repository now provides optional CLI commands:
+
+- `selflearn360 context-export` writes a versioned learner context JSON file.
+- The learner supplies that package and the portable assistant instruction template to the chosen chatbot.
+- `selflearn360 context-import` validates the returned package and queues its proposed updates.
+- `selflearn360 context-imports` lists pending packages.
+- `selflearn360 context-apply --approve` applies supported updates only after explicit learner approval.
+
+This gives non-MCP hosts a usable integration path without a SelfLearn360 model API key. It is a manual file round trip, not a live connection. Supported imported update types are session records, retrieval-practice outcomes and rubric-based assessment records; curriculum replacement and direct competency overrides are excluded.
