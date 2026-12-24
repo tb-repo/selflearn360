@@ -151,6 +151,81 @@ class ContextExchangeService:
             "next_action": "Review the imported updates and apply approved changes through the appropriate SelfLearn360 workflow tools.",
         }
 
+    def apply_import(self, subject_id: str, import_id: str, learner_approved: bool) -> dict[str, Any]:
+        path = self._subject_path(subject_id)
+        if not learner_approved:
+            return {"status": "approval_not_granted", "canonical_state_changed": False}
+        ledger_path = path / "CONTEXT_IMPORTS.json"
+        ledger = self._read_json(ledger_path)
+        if not isinstance(ledger, list):
+            return {"status": "state_error", "message": "CONTEXT_IMPORTS.json must contain a JSON array."}
+        entry = next((item for item in ledger if item.get("import_id") == import_id), None)
+        if entry is None:
+            return {"status": "not_found", "import_id": import_id}
+        if entry.get("review_status") == "applied":
+            return {"status": "already_applied", "import_id": import_id, "results": entry.get("apply_results", [])}
+        updates = entry.get("proposed_updates", [])
+        allowed = {"session_record", "retrieval_practice", "assessment_record"}
+        for index, update in enumerate(updates, start=1):
+            if not isinstance(update, dict) or update.get("type") not in allowed:
+                return {"status": "unsupported_update", "item": index, "message": "Only session_record, retrieval_practice and assessment_record updates can be applied."}
+            if update["type"] == "session_record":
+                if not str(update.get("summary", "")).strip():
+                    return {"status": "invalid_update", "item": index, "message": "session_record requires summary."}
+            elif update["type"] == "retrieval_practice":
+                if not str(update.get("concept", "")).strip() or update.get("outcome") not in {"again", "hard", "good", "easy"}:
+                    return {"status": "invalid_update", "item": index, "message": "retrieval_practice requires concept and a valid outcome."}
+            else:
+                if not isinstance(update.get("independent_performance", False), bool) or not isinstance(update.get("retention_check_passed", False), bool):
+                    return {"status": "invalid_update", "item": index, "message": "Assessment performance and retention flags must be booleans."}
+                if not str(update.get("competency", "")).strip() or not isinstance(update.get("items"), list) or not 1 <= len(update["items"]) <= 50:
+                    return {"status": "invalid_update", "item": index, "message": "assessment_record requires competency and 1–50 assessment items."}
+        assessment = AssessmentService(self.root)
+        results = []
+        for update in updates:
+            kind = update["type"]
+            if kind == "session_record":
+                result = self.learning.record_learning_session(
+                    path.name, str(update["summary"]),
+                    str(update.get("learner_evidence", "")),
+                    str(update.get("next_steps", "")),
+                )
+            elif kind == "retrieval_practice":
+                result = self.learning.record_retrieval_practice(path.name, str(update["concept"]), str(update["outcome"]))
+            else:
+                result = assessment.record_assessment(
+                    path.name, str(update["competency"]), update["items"],
+                    update.get("independent_performance", False),
+                    update.get("retention_check_passed", False),
+                )
+            results.append({"type": kind, **result})
+        success = all(item.get("status") in {"recorded", "scheduled"} for item in results)
+        entry["apply_results"] = results
+        entry["review_status"] = "applied" if success else "apply_failed_or_partial"
+        entry["applied_at"] = datetime.now(timezone.utc).isoformat()
+        entry["canonical_state_changed"] = any(item.get("status") in {"recorded", "scheduled"} for item in results)
+        self._write_json_atomic(ledger_path, ledger)
+        return {
+            "status": "applied" if success else "apply_failed_or_partial",
+            "import_id": import_id,
+            "results": results,
+            "canonical_state_changed": entry["canonical_state_changed"],
+        }
+
+    def list_imports(self, subject_id: str) -> dict[str, Any]:
+        path = self._subject_path(subject_id)
+        ledger = self._read_json(path / "CONTEXT_IMPORTS.json")
+        if not isinstance(ledger, list):
+            return {"status": "state_error", "message": "CONTEXT_IMPORTS.json must contain a JSON array."}
+        pending = [item for item in ledger if item.get("review_status") == "pending_learner_review"]
+        return {
+            "status": "found",
+            "subject_id": path.name,
+            "imports": pending,
+            "count": len(pending),
+            "canonical_state_changed": False,
+        }
+
     @staticmethod
     def _read_json(path: Path) -> Any:
         if not path.exists():
