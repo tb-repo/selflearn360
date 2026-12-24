@@ -101,7 +101,12 @@ This subject workspace is managed by SelfLearn360 0.6.0 (AIPLF).
 
 - `CURRICULUM.md` — proposed learning contract.
 - `PROGRESS.md` — learner evidence and continuity record.
-- `SOURCE_REGISTER.md` — source provenance and verification.
+- `SOURCE_REGISTER.md` — manually curated source register.
+- `RESEARCH_REGISTER.md` — generated index of retrieved web sources.
+- `RESEARCH_SOURCES.json` — retrieved source metadata and snippets.
+- `CLAIM_EVIDENCE.json` — claim-to-source evidence records.
+- `ASSESSMENTS.json` — item-level assessment history.
+- `REVISION_QUEUE.json` — scheduled retrieval practice.
 - `sessions/` — append-only session transcripts.
 - `learning-materials/` — reusable learning resources.
 
